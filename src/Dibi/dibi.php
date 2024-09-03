@@ -34,7 +34,7 @@
  */
 class dibi
 {
-	public const Version = '5.2-dev';
+	public const Version = '6.0-dev';
 
 	/** @deprecated use dibi::Version */
 	public const VERSION = self::Version;
