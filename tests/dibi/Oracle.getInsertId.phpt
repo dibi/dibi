@@ -6,7 +6,21 @@ use Tester\Assert;
 require __DIR__ . '/bootstrap.php';
 
 
-class MockOracleDriver extends Drivers\OracleDriver
+class EmptyOracleResult extends Drivers\OCI8\Result
+{
+	public function __construct()
+	{
+	}
+
+
+	public function fetch(bool $assoc): ?array
+	{
+		return null;
+	}
+}
+
+
+class MockOracleDriver extends Drivers\OCI8\Connection
 {
 	public string $sql;
 
@@ -16,10 +30,10 @@ class MockOracleDriver extends Drivers\OracleDriver
 	}
 
 
-	public function query(string $sql): ?Dibi\Drivers\Result
+	public function query(string $sql): ?EmptyOracleResult
 	{
 		$this->sql = $sql;
-		return new Drivers\NoDataResult(0);
+		return new EmptyOracleResult;
 	}
 }
 

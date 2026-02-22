@@ -7,7 +7,7 @@ require __DIR__ . '/bootstrap.php';
 
 function createConnectionWithThrowingListener(array &$events, bool $lazy = false): Dibi\Connection
 {
-	$conn = new Dibi\Connection(['driver' => Dibi\Drivers\DummyDriver::class, 'lazy' => $lazy]);
+	$conn = new Dibi\Connection(['driver' => Dibi\Drivers\Dummy\Connection::class, 'lazy' => $lazy]);
 	$conn->onEvent[] = function (Dibi\Event $event) use (&$events): void {
 		$events[] = [$event->type, $event->result];
 		throw new Dibi\DriverException('listener failed');

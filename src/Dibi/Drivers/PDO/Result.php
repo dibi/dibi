@@ -5,10 +5,10 @@
  * Copyright (c) 2005 David Grudl (https://davidgrudl.com)
  */
 
-namespace Dibi\Drivers;
+namespace Dibi\Drivers\PDO;
 
 use Dibi;
-use Dibi\Helpers;
+use Dibi\{Drivers, Helpers};
 use PDO;
 use function in_array;
 
@@ -16,7 +16,7 @@ use function in_array;
 /**
  * The driver for PDO result set.
  */
-class PdoResult implements Result
+class Result implements Drivers\Result
 {
 	public function __construct(
 		private \PDOStatement $resultSet,

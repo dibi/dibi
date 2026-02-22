@@ -6,11 +6,11 @@ use Tester\Assert;
 require __DIR__ . '/bootstrap.php';
 
 
-$oracle = (new ReflectionClass(Drivers\OracleDriver::class))->newInstanceWithoutConstructor();
+$oracle = (new ReflectionClass(Drivers\OCI8\Connection::class))->newInstanceWithoutConstructor();
 
 $pdo = new PDO('sqlite::memory:', options: [PDO::ATTR_ERRMODE => PDO::ERRMODE_SILENT]);
-$pdoDriver = new Drivers\PdoDriver(['resource' => $pdo]);
-(new ReflectionProperty(Drivers\PdoDriver::class, 'driverName'))->setValue($pdoDriver, 'oci');
+$pdoDriver = new Drivers\PDO\Connection(['resource' => $pdo]);
+(new ReflectionProperty(Drivers\PDO\Connection::class, 'driverName'))->setValue($pdoDriver, 'oci');
 
 foreach ([$oracle, $pdoDriver] as $driver) {
 	Assert::same("'a''b' ESCAPE '\\'", $driver->escapeLike("a'b", 0));

@@ -6,7 +6,7 @@ use Tester\Assert;
 require __DIR__ . '/bootstrap.php';
 
 
-class LogDriver extends Dibi\Drivers\DummyDriver
+class LogDriver extends Dibi\Drivers\Dummy\Connection
 {
 	public array $log = [];
 	public ?Throwable $savepointError = null;

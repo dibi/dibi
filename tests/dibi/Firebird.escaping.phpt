@@ -6,7 +6,21 @@ use Tester\Assert;
 require __DIR__ . '/bootstrap.php';
 
 
-class MockFirebirdDriver extends Drivers\FirebirdDriver
+class EmptyFirebirdResult extends Drivers\Ibase\Result
+{
+	public function __construct()
+	{
+	}
+
+
+	public function fetch(bool $assoc): ?array
+	{
+		return null;
+	}
+}
+
+
+class MockFirebirdDriver extends Drivers\Ibase\Connection
 {
 	public string $sql;
 
@@ -16,10 +30,10 @@ class MockFirebirdDriver extends Drivers\FirebirdDriver
 	}
 
 
-	public function query(string $sql): ?Dibi\Drivers\Result
+	public function query(string $sql): ?EmptyFirebirdResult
 	{
 		$this->sql = $sql;
-		return new Drivers\NoDataResult(0);
+		return new EmptyFirebirdResult;
 	}
 }
 
@@ -60,7 +74,7 @@ test('limit & offset', function () {
 
 test('name of a table is escaped in the reflector', function () {
 	$driver = new MockFirebirdDriver;
-	$reflector = new Drivers\FirebirdReflector($driver);
+	$reflector = new Drivers\Engines\FirebirdEngine($driver);
 	foreach (['getColumns', 'getIndexes', 'getForeignKeys', 'getIndices', 'getConstraints', 'getTriggersMeta', 'getTriggers'] as $method) {
 		$reflector->$method("X' OR 'A'='A");
 		Assert::contains("'X'' OR ''A''=''A'", $driver->sql);

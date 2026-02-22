@@ -5,28 +5,27 @@
  * Copyright (c) 2005 David Grudl (https://davidgrudl.com)
  */
 
-namespace Dibi\Drivers;
+namespace Dibi\Drivers\OCI8;
 
 use Dibi;
-use Dibi\Helpers;
-use function in_array;
+use Dibi\Drivers;
+use function is_resource;
 
 
 /**
- * The driver for SQLite result set.
+ * The driver for Oracle result set.
  */
-class SqliteResult implements Result
+class Result implements Drivers\Result
 {
 	public function __construct(
-		private readonly \SQLite3Result $resultSet,
-		private readonly \SQLite3 $connection,
+		/** @var resource */
+		private $resultSet,
 	) {
 	}
 
 
 	/**
 	 * Returns the number of rows in a result set.
-	 * @throws Dibi\NotSupportedException
 	 */
 	public function getRowCount(): int
 	{
@@ -40,22 +39,21 @@ class SqliteResult implements Result
 	 */
 	public function fetch(bool $assoc): ?array
 	{
-		$row = @$this->resultSet->fetchArray($assoc ? SQLITE3_ASSOC : SQLITE3_NUM); // @ is escalated to exception
-		if (!$row && !in_array($code = $this->connection->lastErrorCode(), [0, 101], true)) { // SQLITE_OK, SQLITE_DONE
-			throw new Dibi\DriverException($this->connection->lastErrorMsg(), $code);
+		$row = @oci_fetch_array($this->resultSet, ($assoc ? OCI_ASSOC : OCI_NUM) | OCI_RETURN_NULLS); // @ is escalated to exception
+		if ($row === false && ($err = oci_error($this->resultSet))) {
+			throw new Dibi\DriverException($err['message'], $err['code']);
 		}
 
-		return Helpers::false2Null($row);
+		return Dibi\Helpers::false2Null($row);
 	}
 
 
 	/**
 	 * Moves cursor position without fetching row.
-	 * @throws Dibi\NotSupportedException
 	 */
 	public function seek(int $row): bool
 	{
-		throw new Dibi\NotSupportedException('Cannot seek an unbuffered result set.');
+		throw new Dibi\NotImplementedException;
 	}
 
 
@@ -64,7 +62,7 @@ class SqliteResult implements Result
 	 */
 	public function free(): void
 	{
-		$this->resultSet->finalize();
+		oci_free_statement($this->resultSet);
 	}
 
 
@@ -73,22 +71,16 @@ class SqliteResult implements Result
 	 */
 	public function getResultColumns(): array
 	{
-		$count = $this->resultSet->numColumns();
+		$count = oci_num_fields($this->resultSet);
 		$columns = [];
-		$types = [
-			SQLITE3_INTEGER => 'int',
-			SQLITE3_FLOAT => 'float',
-			SQLITE3_TEXT => 'text',
-			SQLITE3_BLOB => 'blob',
-			SQLITE3_NULL => 'null',
-		];
-		for ($i = 0; $i < $count; $i++) {
-			$name = (string) $this->resultSet->columnName($i);
+		for ($i = 1; $i <= $count; $i++) {
+			$type = (string) oci_field_type($this->resultSet, $i);
 			$columns[] = [
-				'name' => $name,
+				'name' => (string) oci_field_name($this->resultSet, $i),
 				'table' => null,
-				'fullname' => $name,
-				'nativetype' => $types[$this->resultSet->columnType($i)] ?? '',
+				'fullname' => (string) oci_field_name($this->resultSet, $i),
+				'type' => $type === 'LONG' ? Dibi\Type::Text : null,
+				'nativetype' => $type === 'NUMBER' && oci_field_scale($this->resultSet, $i) === 0 ? 'INTEGER' : $type,
 			];
 		}
 
@@ -98,10 +90,11 @@ class SqliteResult implements Result
 
 	/**
 	 * Returns the result set resource.
+	 * @return resource|null
 	 */
-	public function getResultResource(): \SQLite3Result
+	public function getResultResource(): mixed
 	{
-		return $this->resultSet;
+		return is_resource($this->resultSet) ? $this->resultSet : null;
 	}
 
 
