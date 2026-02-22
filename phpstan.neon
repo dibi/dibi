@@ -27,9 +27,6 @@ parameters:
 			identifier: ternary.alwaysTrue
 			path: src/Dibi/Helpers.php
 			reportUnmatched: false # depends on the PHP version
-		-
-			identifier: method.nameCase
-			path: src/Dibi/Helpers.php
 
 		# Translator: switch-case type narrowing in formatValue()
 		-

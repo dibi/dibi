@@ -227,7 +227,7 @@ class Connection implements Drivers\Connection
 	 */
 	public function begin(?string $savepoint = null): void
 	{
-		$this->query($savepoint ? "SAVEPOINT {$this->escapeIdentifier($savepoint)}" : 'START TRANSACTION');
+		$this->query($savepoint ? "SAVEPOINT {$this->getReflector()->escapeIdentifier($savepoint)}" : 'START TRANSACTION');
 	}
 
 
@@ -237,7 +237,7 @@ class Connection implements Drivers\Connection
 	 */
 	public function commit(?string $savepoint = null): void
 	{
-		$this->query($savepoint ? "RELEASE SAVEPOINT {$this->escapeIdentifier($savepoint)}" : 'COMMIT');
+		$this->query($savepoint ? "RELEASE SAVEPOINT {$this->getReflector()->escapeIdentifier($savepoint)}" : 'COMMIT');
 	}
 
 
@@ -247,7 +247,7 @@ class Connection implements Drivers\Connection
 	 */
 	public function rollback(?string $savepoint = null): void
 	{
-		$this->query($savepoint ? "ROLLBACK TO SAVEPOINT {$this->escapeIdentifier($savepoint)}" : 'ROLLBACK');
+		$this->query($savepoint ? "ROLLBACK TO SAVEPOINT {$this->getReflector()->escapeIdentifier($savepoint)}" : 'ROLLBACK');
 	}
 
 
@@ -297,66 +297,5 @@ class Connection implements Drivers\Connection
 	public function escapeBinary(string $value): string
 	{
 		return "_binary'" . $this->connection->escape_string($value) . "'";
-	}
-
-
-	public function escapeIdentifier(string $value): string
-	{
-		return '`' . str_replace('`', '``', $value) . '`';
-	}
-
-
-	public function escapeBool(bool $value): string
-	{
-		return $value ? '1' : '0';
-	}
-
-
-	public function escapeDate(\DateTimeInterface $value): string
-	{
-		return $value->format("'Y-m-d'");
-	}
-
-
-	public function escapeDateTime(\DateTimeInterface $value): string
-	{
-		return $value->format("'Y-m-d H:i:s.u'");
-	}
-
-
-	public function escapeDateInterval(\DateInterval $value): string
-	{
-		if ($value->y || $value->m || $value->d) {
-			throw new Dibi\NotSupportedException('Only time interval is supported.');
-		}
-
-		return $value->format("'%r%H:%I:%S.%F'");
-	}
-
-
-	/**
-	 * Encodes string for use in a LIKE statement.
-	 */
-	public function escapeLike(string $value, int $pos): string
-	{
-		$value = ($pos & 1 ? '%' : '') . addcslashes($value, '\%_') . ($pos & 2 ? '%' : '');
-		return $this->escapeText($value)
-			. ($this->escapeText('\\') === "'\\'" ? " ESCAPE '\\'" : ''); // NO_BACKSLASH_ESCAPES has no default escape character
-	}
-
-
-	/**
-	 * Injects LIMIT/OFFSET to the SQL query.
-	 */
-	public function applyLimit(string &$sql, ?int $limit, ?int $offset): void
-	{
-		if ($limit < 0 || $offset < 0) {
-			throw new Dibi\NotSupportedException('Negative offset or limit.');
-
-		} elseif ($limit !== null || $offset) {
-			// see http://dev.mysql.com/doc/refman/5.0/en/select.html
-			$sql .= ' LIMIT ' . ($limit ?? '18446744073709551615')
-				. ($offset ? ' OFFSET ' . $offset : '');
-		}
 	}
 }

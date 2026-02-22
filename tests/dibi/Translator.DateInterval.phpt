@@ -11,8 +11,8 @@ require __DIR__ . '/bootstrap.php';
 $conn = new Dibi\Connection($config);
 $translator = new Dibi\Translator($conn);
 
-switch ($config['driver']) {
-	case 'mysqli':
+switch ($config['system']) {
+	case 'mysql':
 		Assert::same("'10:20:30.000000'", $translator->formatValue(new DateInterval('PT10H20M30S'), null));
 		Assert::same("'-1:00:00.000000'", $translator->formatValue(DateInterval::createFromDateString('-1 hour'), null));
 		Assert::same("'00:00:00.000005'", $translator->formatValue(DateInterval::createFromDateString('5 microseconds'), null));

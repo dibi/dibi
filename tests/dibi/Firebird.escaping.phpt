@@ -39,16 +39,16 @@ class MockFirebirdDriver extends Drivers\Ibase\Connection
 
 
 test('value of LIKE is a single string', function () {
-	$driver = new MockFirebirdDriver;
-	Assert::same("'a''b' ESCAPE '\\'", $driver->escapeLike("a'b", 0));
-	Assert::same("'%a' ESCAPE '\\'", $driver->escapeLike('a', 1));
-	Assert::same("'a%' ESCAPE '\\'", $driver->escapeLike('a', 2));
-	Assert::same("'%\\%\\_\\\\ OR 1=1%' ESCAPE '\\'", $driver->escapeLike('%_\ OR 1=1', 3));
+	$engine = (new MockFirebirdDriver)->getReflector();
+	Assert::same("'a''b' ESCAPE '\\'", $engine->escapeLike("a'b", 0));
+	Assert::same("'%a' ESCAPE '\\'", $engine->escapeLike('a', 1));
+	Assert::same("'a%' ESCAPE '\\'", $engine->escapeLike('a', 2));
+	Assert::same("'%\\%\\_\\\\ OR 1=1%' ESCAPE '\\'", $engine->escapeLike('%_\ OR 1=1', 3));
 });
 
 
 test('limit & offset', function () {
-	$driver = new MockFirebirdDriver;
+	$engine = (new MockFirebirdDriver)->getReflector();
 	foreach ([
 		[10, null, 'SELECT FIRST 10 * FROM (SELECT 1)'],
 		[0, null, 'SELECT FIRST 0 * FROM (SELECT 1)'],
@@ -58,13 +58,13 @@ test('limit & offset', function () {
 		[null, 0, 'SELECT 1'],
 	] as [$limit, $offset, $expected]) {
 		$sql = 'SELECT 1';
-		$driver->applyLimit($sql, $limit, $offset);
+		$engine->applyLimit($sql, $limit, $offset);
 		Assert::same($expected, $sql);
 	}
 
 	foreach ([[-1, null], [null, -1]] as [$limit, $offset]) {
 		Assert::exception(
-			fn() => $driver->applyLimit($sql, $limit, $offset),
+			fn() => $engine->applyLimit($sql, $limit, $offset),
 			Dibi\NotSupportedException::class,
 			'Negative offset or limit.',
 		);
