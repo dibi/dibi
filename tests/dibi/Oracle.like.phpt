@@ -12,9 +12,9 @@ $pdo = new PDO('sqlite::memory:', options: [PDO::ATTR_ERRMODE => PDO::ERRMODE_SI
 $pdoDriver = new Drivers\PDO\Connection(['resource' => $pdo]);
 (new ReflectionProperty(Drivers\PDO\Connection::class, 'driverName'))->setValue($pdoDriver, 'oci');
 
-foreach ([$oracle, $pdoDriver] as $driver) {
-	Assert::same("'a''b' ESCAPE '\\'", $driver->escapeLike("a'b", 0));
-	Assert::same("'%a' ESCAPE '\\'", $driver->escapeLike('a', 1));
-	Assert::same("'a%' ESCAPE '\\'", $driver->escapeLike('a', 2));
-	Assert::same("'%\\%\\_\\\\%' ESCAPE '\\'", $driver->escapeLike('%_\\', 3));
+foreach ([$oracle->getReflector(), $pdoDriver->getReflector()] as $engine) {
+	Assert::same("'a''b' ESCAPE '\\'", $engine->escapeLike("a'b", 0));
+	Assert::same("'%a' ESCAPE '\\'", $engine->escapeLike('a', 1));
+	Assert::same("'a%' ESCAPE '\\'", $engine->escapeLike('a', 2));
+	Assert::same("'%\\%\\_\\\\%' ESCAPE '\\'", $engine->escapeLike('%_\\', 3));
 }
