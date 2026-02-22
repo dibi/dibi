@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-use Dibi\Drivers\PdoDriver;
+use Dibi\Drivers\PDO\Connection;
 use Tester\Assert;
 
 require __DIR__ . '/bootstrap.php';
@@ -16,7 +16,7 @@ class MockPDO extends PDO
 
 
 $pdo = new MockPDO('sqlite::memory:', options: [PDO::ATTR_ERRMODE => PDO::ERRMODE_SILENT]);
-$driver = new PdoDriver(['resource' => $pdo]);
+$driver = new Connection(['resource' => $pdo]);
 
 Assert::same("'a''b'", $driver->escapeText("a'b"));
 

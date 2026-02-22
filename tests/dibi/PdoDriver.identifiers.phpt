@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-use Dibi\Drivers\PdoDriver;
+use Dibi\Drivers\PDO\Connection;
 use Tester\Assert;
 
 require __DIR__ . '/bootstrap.php';
@@ -8,8 +8,8 @@ require __DIR__ . '/bootstrap.php';
 
 // database without its own rules in the driver
 $pdo = new PDO('sqlite::memory:', options: [PDO::ATTR_ERRMODE => PDO::ERRMODE_SILENT]);
-$driver = new PdoDriver(['resource' => $pdo]);
-(new ReflectionProperty(PdoDriver::class, 'driverName'))->setValue($driver, 'firebird');
+$driver = new Connection(['resource' => $pdo]);
+(new ReflectionProperty(Connection::class, 'driverName'))->setValue($driver, 'firebird');
 
 Assert::same('name', $driver->escapeIdentifier('name'));
 Assert::same('RDB$NAME_1', $driver->escapeIdentifier('RDB$NAME_1'));
