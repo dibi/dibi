@@ -16,7 +16,7 @@ class MockFirebirdDriver extends Drivers\FirebirdDriver
 	}
 
 
-	public function query(string $sql): ?Dibi\ResultDriver
+	public function query(string $sql): ?Dibi\Drivers\Result
 	{
 		$this->sql = $sql;
 		return new Drivers\NoDataResult(0);

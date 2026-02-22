@@ -19,7 +19,7 @@ final readonly class Product
 
 class ProductConnection extends Dibi\Connection
 {
-	public function createResultSet(Dibi\ResultDriver $resultDriver): Dibi\Result
+	public function createResultSet(Dibi\Drivers\Result $resultDriver): Dibi\Result
 	{
 		return parent::createResultSet($resultDriver)->setRowClass(Product::class);
 	}

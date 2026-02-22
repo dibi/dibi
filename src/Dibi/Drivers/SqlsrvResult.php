@@ -14,7 +14,7 @@ use function is_resource;
 /**
  * The driver for Microsoft SQL Server and SQL Azure result set.
  */
-class SqlsrvResult implements Dibi\ResultDriver
+class SqlsrvResult implements Result
 {
 	/** @see https://learn.microsoft.com/en-us/sql/connect/php/sqlsrv-field-metadata */
 	private const NativeTypes = [

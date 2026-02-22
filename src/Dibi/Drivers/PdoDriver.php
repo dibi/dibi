@@ -23,7 +23,7 @@ use function extension_loaded, in_array, sprintf;
  *   - options (array) => driver specific options {@see PDO::__construct}
  *   - resource (PDO) => existing connection, in silent or exception error mode
  */
-class PdoDriver implements Dibi\Driver
+class PdoDriver implements Connection
 {
 	private PDO $connection;
 	private ?int $affectedRows;
@@ -85,7 +85,7 @@ class PdoDriver implements Dibi\Driver
 	 * Executes the SQL query.
 	 * @throws Dibi\DriverException
 	 */
-	public function query(string $sql): ?Dibi\ResultDriver
+	public function query(string $sql): ?Result
 	{
 		try {
 			$res = $this->connection->query($sql);
@@ -222,7 +222,7 @@ class PdoDriver implements Dibi\Driver
 	/**
 	 * Returns the connection reflector.
 	 */
-	public function getReflector(): Dibi\Reflector
+	public function getReflector(): Engine
 	{
 		return match ($this->driverName) {
 			'mysql' => new MySqlReflector($this),
