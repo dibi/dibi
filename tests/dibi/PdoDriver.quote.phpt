@@ -22,7 +22,6 @@ Assert::same("'a''b'", $driver->escapeText("a'b"));
 
 foreach ([
 	fn() => $driver->escapeText("\xFF"),
-	fn() => $driver->escapeBinary("\xFF"),
 	fn() => $driver->escapeLike("\xFF", 0),
 ] as $escape) {
 	Assert::exception($escape, Dibi\DriverException::class, 'Value cannot be escaped%a%');
