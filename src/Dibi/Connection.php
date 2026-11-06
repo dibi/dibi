@@ -142,22 +142,22 @@ class Connection implements IConnection
 		try {
 			$this->driver = new $class($this->config);
 			$this->translator = new Translator($this);
-
-			if ($event) {
-				$this->onEvent($event->done());
-			}
-
-			if (isset($this->config['onConnect'])) {
-				foreach ($this->config['onConnect'] as $sql) {
-					$this->query($sql);
-				}
-			}
 		} catch (DriverException $e) {
 			if ($event) {
 				$this->onEvent($event->done($e));
 			}
 
 			throw $e;
+		}
+
+		if ($event) {
+			$this->onEvent($event->done());
+		}
+
+		if (isset($this->config['onConnect'])) {
+			foreach ($this->config['onConnect'] as $sql) {
+				$this->query($sql);
+			}
 		}
 	}
 
@@ -353,15 +353,16 @@ class Connection implements IConnection
 		$event = $this->onEvent ? new Event($this, Event::BEGIN, $savepoint) : null;
 		try {
 			$this->driver->begin($savepoint);
-			if ($event) {
-				$this->onEvent($event->done());
-			}
 		} catch (DriverException $e) {
 			if ($event) {
 				$this->onEvent($event->done($e));
 			}
 
 			throw $e;
+		}
+
+		if ($event) {
+			$this->onEvent($event->done());
 		}
 	}
 
@@ -383,15 +384,16 @@ class Connection implements IConnection
 		$event = $this->onEvent ? new Event($this, Event::COMMIT, $savepoint) : null;
 		try {
 			$this->driver->commit($savepoint);
-			if ($event) {
-				$this->onEvent($event->done());
-			}
 		} catch (DriverException $e) {
 			if ($event) {
 				$this->onEvent($event->done($e));
 			}
 
 			throw $e;
+		}
+
+		if ($event) {
+			$this->onEvent($event->done());
 		}
 	}
 
@@ -413,15 +415,16 @@ class Connection implements IConnection
 		$event = $this->onEvent ? new Event($this, Event::ROLLBACK, $savepoint) : null;
 		try {
 			$this->driver->rollback($savepoint);
-			if ($event) {
-				$this->onEvent($event->done());
-			}
 		} catch (DriverException $e) {
 			if ($event) {
 				$this->onEvent($event->done($e));
 			}
 
 			throw $e;
+		}
+
+		if ($event) {
+			$this->onEvent($event->done());
 		}
 	}
 
