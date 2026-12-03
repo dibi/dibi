@@ -57,3 +57,9 @@ Assert::same(
 	reformat('INSERT DELAYED HIGH_PRIORITY INTO [anotherTable] VALUES (\'Super Product\', 12, NULL) , (\'Super Product\', 12, NULL) , (\'Super Product\', 12, NULL)'),
 	(string) $fluent,
 );
+
+// a modifier in a key applies to the value
+Assert::same(
+	reformat('INSERT INTO [table] ([created]) VALUES (NOW())'),
+	(string) $conn->insert('table', ['created%sql' => 'NOW()']),
+);
