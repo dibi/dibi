@@ -231,9 +231,8 @@ final class Translator
 
 				case 'in': // replaces scalar %in modifier!
 				case 'l': // (val, val, ...)
-					foreach ($value as $k => $v) {
-						$pair = explode('%', (string) $k, 2); // split into identifier & modifier
-						$vx[] = $this->formatValue($v, $pair[1] ?? (is_array($v) ? 'ex!' : null));
+					foreach ($value as $v) {
+						$vx[] = $this->formatValue($v, is_array($v) ? 'ex!' : null);
 					}
 
 					return '(' . (($vx || $modifier === 'l') ? implode(', ', $vx) : 'NULL') . ')';
