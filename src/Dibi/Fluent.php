@@ -186,6 +186,9 @@ class Fluent implements IDataSource
 			if ($arg === true) { // flag
 				return $this;
 
+			} elseif (($clause === 'LIMIT' || $clause === 'OFFSET') && $this->command !== 'SELECT') { // SELECT uses %lmt & %ofs
+				$args = ['%i', $arg];
+
 			} elseif (is_string($arg) && preg_match('#^[a-z:_][a-z0-9_.:]*\z#i', $arg)) { // identifier
 				$args = [$clause === 'AS' ? '%N' : '%n', $arg];
 
