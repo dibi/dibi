@@ -62,7 +62,7 @@ class OracleDriver implements Dibi\Driver
 		}
 
 		if (isset($config['schema'])) {
-			$this->query('ALTER SESSION SET CURRENT_SCHEMA=' . $config['schema']);
+			$this->query('ALTER SESSION SET CURRENT_SCHEMA=' . $this->escapeName($config['schema']));
 		}
 	}
 
@@ -136,7 +136,7 @@ class OracleDriver implements Dibi\Driver
 	 */
 	public function getInsertId(?string $sequence): ?int
 	{
-		$res = $this->query("SELECT $sequence.CURRVAL AS ID FROM DUAL") ?? throw new \LogicException('Unexpected null result.');
+		$res = $this->query("SELECT {$this->escapeName((string) $sequence)}.CURRVAL AS ID FROM DUAL") ?? throw new \LogicException('Unexpected null result.');
 		$row = $res->fetch(assoc: true);
 		return isset($row['ID']) ? Dibi\Helpers::intVal($row['ID']) : null;
 	}
@@ -232,6 +232,17 @@ class OracleDriver implements Dibi\Driver
 	{
 		// @see http://download.oracle.com/docs/cd/B10500_01/server.920/a96540/sql_elements9a.htm
 		return '"' . str_replace('"', '""', $value) . '"';
+	}
+
+
+	/**
+	 * Leaves a plain or already quoted name as it is, because quotes make it case-sensitive.
+	 */
+	private function escapeName(string $name): string
+	{
+		return preg_match('~^([\w$#\x80-\xFF]+|"[^"]+")(\.(?1))?\z~', $name)
+			? $name
+			: $this->escapeIdentifier($name);
 	}
 
 
