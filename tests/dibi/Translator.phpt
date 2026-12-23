@@ -637,16 +637,6 @@ Assert::same(
 );
 
 
-$by = [
-	['funkce(nazev_pole) ASC'],
-	'jine_pole' => 'DESC',
-];
-
-Assert::same(
-	reformat('SELECT * FROM table ORDER BY funkce(nazev_pole) ASC, [jine_pole] DESC'),
-	$conn->translate('SELECT * FROM table ORDER BY %by', $by),
-);
-
 Assert::same(
 	reformat('SELECT * FROM table ORDER BY funkce([nazev_pole], 1) ASC, [jine_pole] DESC'),
 	$conn->translate('SELECT * FROM table ORDER BY %by', [

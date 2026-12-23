@@ -31,6 +31,12 @@ Assert::exception(
 	'SQL translate error: Use Dibi\Expression instead of array',
 );
 
+Assert::exception(
+	fn() => $conn->translate('SELECT * FROM [t] ORDER BY %by', ['a' => ['RAND()']]),
+	Dibi\Exception::class,
+	'SQL translate error: Use Dibi\Expression instead of array',
+);
+
 
 // explicit forms stay allowed
 Assert::same(
