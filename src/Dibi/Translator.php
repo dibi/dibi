@@ -229,13 +229,16 @@ final class Translator
 					return implode(', ', $vx);
 
 				case 'in': // replaces scalar %in modifier!
+					// items may come from user input: keys are ignored and nested arrays are not expressions
+					return '(' . ($value ? $this->formatValue($value, null) : 'NULL') . ')';
+
 				case 'l': // (val, val, ...)
 					foreach ($value as $k => $v) {
 						$pair = explode('%', (string) $k, 2); // split into identifier & modifier
 						$vx[] = $this->formatValue($v, $pair[1] ?? (is_array($v) ? 'ex!' : null));
 					}
 
-					return '(' . (($vx || $modifier === 'l') ? implode(', ', $vx) : 'NULL') . ')';
+					return '(' . implode(', ', $vx) . ')';
 
 				case 'v': // (key, key, ...) VALUES (val, val, ...)
 					foreach ($value as $k => $v) {

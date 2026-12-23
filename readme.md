@@ -245,7 +245,8 @@ The parameter entered in the SQL query can also be an array. These modifiers det
 | %and   |        | `key1 = value1 AND key2 = value2 AND ...`
 | %or    |        | `key1 = value1 OR key2 = value2 OR ...`
 | %a     | assoc  | `key1 = value1, key2 = value2, ...`
-| %l %in | list   | `(val1, val2, ...)`
+| %in    | list   | `(val1, val2, ...)` for the `IN` operator, an empty array as `(NULL)`
+| %l     | list   | `(val1, val2, ...)`, the keys may contain modifiers
 | %v     | values | `(key1, key2, ...) VALUES (value1, value2, ...)`
 | %m     | multi  | `(key1, key2, ...) VALUES (value1, value2, ...), (value1, value2, ...), ...`
 | %by    | ordering | `key1 ASC, key2 DESC ...`

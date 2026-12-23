@@ -704,6 +704,24 @@ Assert::same(
 );
 
 
+// items of %in are always values: keys are ignored and nested arrays are not expressions
+Assert::same(
+	reformat([
+		'sqlsrv' => "SELECT * FROM [test] WHERE [id] IN (1, N'2) OR (1=1', N'3) OR (1=1')",
+		"SELECT * FROM [test] WHERE [id] IN (1, '2) OR (1=1', '3) OR (1=1')",
+	]),
+	$conn->translate('SELECT * FROM [test] WHERE [id] IN %in', ['a' => 1, 'b%sql' => '2) OR (1=1', ['3) OR (1=1']]),
+);
+
+Assert::same(
+	reformat([
+		'sqlsrv' => "SELECT * FROM [test] WHERE ([id] IN (N'2) OR (1=1'))",
+		"SELECT * FROM [test] WHERE ([id] IN ('2) OR (1=1'))",
+	]),
+	$conn->translate('SELECT * FROM [test] WHERE %and', ['id%in' => ['b%sql' => '2) OR (1=1']]),
+);
+
+
 setlocale(LC_ALL, 'czech');
 
 Assert::same(
