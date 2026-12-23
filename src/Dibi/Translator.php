@@ -222,7 +222,7 @@ XX
 								$vx[] = $k . $op . $v;
 							}
 						} else {
-							$vx[] = $this->formatValue($v, 'ex');
+							$vx[] = $this->formatValue($v, is_array($v) && self::isAssociative($v) ? 'and' : 'ex');
 						}
 					}
 
@@ -320,7 +320,9 @@ XX
 					// break omitted
 				case 'ex':
 				case 'sql':
-					return $this->connection->translate(...$value);
+					return self::isAssociative($value)
+						? $this->errors[] = '**Associative array is not an expression**'
+						: $this->connection->translate(...$value);
 
 				default:  // value, value, value - all with the same modifier
 					foreach ($value as $v) {
@@ -602,7 +604,13 @@ XX
 				return '';
 
 			} elseif ($mod === 'ex') { // array expansion
-				array_splice($this->args, $cursor, 1, $this->args[$cursor]);
+				$arg = $this->args[$cursor];
+				if (is_array($arg) && self::isAssociative($arg)) {
+					$cursor++;
+					return $this->formatValue($arg, 'ex');
+				}
+
+				array_splice($this->args, $cursor, 1, $arg);
 				return '';
 
 			} elseif ($mod === 'lmt') { // apply limit
@@ -662,6 +670,13 @@ XX
 		}
 
 		throw new \Exception('this should be never executed');
+	}
+
+
+	private static function isAssociative(array $arr): bool
+	{
+		reset($arr);
+		return is_string(key($arr));
 	}
 
 
