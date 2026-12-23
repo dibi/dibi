@@ -26,6 +26,7 @@ parameters:
 		-
 			identifier: ternary.alwaysTrue
 			path: src/Dibi/Helpers.php
+			reportUnmatched: false # depends on the PHP version
 		-
 			identifier: method.nameCase
 			path: src/Dibi/Helpers.php
@@ -55,6 +56,11 @@ parameters:
 		-
 			identifier: booleanNot.alwaysFalse
 			path: src/Dibi/Drivers/PostgreDriver.php
+
+		# MySqliDriver: reading a property of a closed connection throws Error
+		-
+			identifier: catch.neverThrown
+			path: src/Dibi/Drivers/MySqliDriver.php
 
 		# Connection: dynamic driver instantiation (new $class) and runtime callable check
 		-
