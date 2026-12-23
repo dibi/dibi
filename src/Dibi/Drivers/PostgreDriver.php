@@ -178,7 +178,7 @@ class PostgreDriver implements Dibi\Driver
 	{
 		$res = $sequence === null
 			? $this->query('SELECT LASTVAL()') // PostgreSQL 8.1 is needed
-			: $this->query("SELECT CURRVAL('$sequence')");
+			: $this->query('SELECT CURRVAL(' . $this->escapeText($sequence) . ')');
 
 		if (!$res) {
 			return null;
