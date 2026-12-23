@@ -229,7 +229,9 @@ class PdoDriver implements Dibi\Driver
 			'sqlite' => '[' . strtr($value, '[]', '  ') . ']',
 			'odbc', 'mssql' => '[' . str_replace(['[', ']'], ['[[', ']]'], $value) . ']',
 			'dblib', 'sqlsrv' => '[' . str_replace(']', ']]', $value) . ']',
-			default => $value,
+			default => preg_match('#^[a-z_][a-z0-9_$]*\z#i', $value) // quoted name may be case sensitive
+				? $value
+				: '"' . str_replace('"', '""', $value) . '"',
 		};
 	}
 
