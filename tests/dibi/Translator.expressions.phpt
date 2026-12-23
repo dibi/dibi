@@ -39,6 +39,25 @@ test('associative array in a list of conditions is a set of conditions', functio
 });
 
 
+test('object in %ex is not tokenized again', function () use ($conn) {
+	$subquery = $conn->select('id')->from('t')->where('name = %s', "x' OR 1=1) #'");
+	Assert::same(
+		(string) $conn->select('*')->from('t')->where('id IN ?', $subquery),
+		(string) $conn->select('*')->from('t')->where('id IN %ex', $subquery),
+	);
+
+	Assert::same(
+		reformat('SELECT * FROM [t] WHERE [id] > 1 ORDER BY id'),
+		$conn->translate('SELECT * FROM [t] WHERE %ex', new Dibi\Expression('[id] > ?', 1), 'ORDER BY id'),
+	);
+
+	Assert::same(
+		reformat('SELECT * FROM [t] WHERE  [id] > 1 ORDER BY id'),
+		$conn->translate('SELECT * FROM [t] WHERE %ex', new ArrayIterator(['[id] > ?', 1]), 'ORDER BY id'),
+	);
+});
+
+
 test('associative array is not an expression', function () use ($conn, $attack) {
 	foreach ([
 		['SELECT * FROM [t] WHERE %ex', ['name' => $attack]],
