@@ -142,6 +142,24 @@ Assert::same(
 );
 
 
+// in() accepts a list or a subquery
+foreach (['in', 'notIn'] as $method) {
+	Assert::exception(function () use ($conn, $method) {
+		$conn->select('*')->from('t')->where('id')->$method('(1) OR 1=1')->toDataSource();
+	}, Dibi\Exception::class, 'SQL translate error: Invalid combination of type string and modifier %in');
+}
+
+Assert::same(
+	reformat('SELECT * FROM [t] WHERE [id] NOT IN (1, 2) AND [id] IN (SELECT [id] FROM [u])'),
+	(string) $conn->select('*')->from('t')->where('id')->notIn([1, 2])->where('id')->in($conn->select('id')->from('u'))
+);
+
+Assert::same(
+	reformat('SELECT * FROM [t] WHERE [id] IN (1, 2)'),
+	(string) $conn->select('*')->from('t')->where('id')->in('(%i)', [1, 2])
+);
+
+
 if ($config['system'] === 'mysql') {
 	$fluent = $conn->select('*')
 		->limit(' 1; DROP TABLE users')
