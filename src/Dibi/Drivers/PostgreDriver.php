@@ -87,7 +87,7 @@ class PostgreDriver implements Dibi\Driver
 		}
 
 		if (isset($config['schema'])) {
-			$this->query('SET search_path TO "' . implode('", "', (array) $config['schema']) . '"');
+			$this->query('SET search_path TO ' . implode(', ', array_map([$this, 'escapeIdentifier'], (array) $config['schema'])));
 		}
 	}
 
