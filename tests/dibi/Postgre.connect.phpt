@@ -33,6 +33,12 @@ test('value with a space is a single value', function () use ($connect) {
 });
 
 
+test('schema is an identifier', function () use ($connect) {
+	Assert::same('public, pg_catalog', $connect(['schema' => ['public', 'pg_catalog']])->fetchSingle('SHOW search_path'));
+	Assert::same('"x""; SELECT 1; --"', $connect(['schema' => 'x"; SELECT 1; --'])->fetchSingle('SHOW search_path'));
+});
+
+
 test('value escaped by the user is kept', function () use ($connect, $config) {
 	foreach (["'-c search_path=pg_catalog'", '-c\ search_path=pg_catalog'] as $options) {
 		Assert::same('pg_catalog', $connect(['options' => $options])->fetchSingle('SHOW search_path'));
