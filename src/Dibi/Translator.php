@@ -586,7 +586,7 @@ final class Translator
 				$arg = $this->args[$cursor++];
 				if ($arg === null) {
 				} elseif ($this->comment) {
-					return "(limit $arg)";
+					return '(limit ' . (int) $arg . ')';
 				} else {
 					$this->limit = Helpers::intVal($arg);
 				}
@@ -597,7 +597,7 @@ final class Translator
 				$arg = $this->args[$cursor++];
 				if ($arg === null) {
 				} elseif ($this->comment) {
-					return "(offset $arg)";
+					return '(offset ' . (int) $arg . ')';
 				} else {
 					$this->offset = Helpers::intVal($arg);
 				}

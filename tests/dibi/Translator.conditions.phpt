@@ -114,3 +114,19 @@ Assert::same(
 		'%end',
 	),
 );
+
+
+// value of disabled limit & offset cannot leave the comment
+Assert::same(
+	'SELECT * FROM foo /* (limit 3) (offset 0) */',
+	$conn->translate(
+		'SELECT * FROM foo',
+		'%if',
+		false,
+		'%lmt',
+		'3*/ UNION SELECT 1 -- ',
+		'%ofs',
+		'',
+		'%end',
+	),
+);
