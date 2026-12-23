@@ -75,9 +75,8 @@ docker compose down
   ODBC/Sqlsrv/Firebird/PDO-odbc/sqlsrv/mssql do **not**.
 - **`Result::normalize` is a long `elseif` over `Type` string constants;** `TIME(3)`
   drops fractional seconds and `0000-00-...` becomes `null` - edge cases to preserve.
-- **`Fluent` has four process-global static config fields** mutable from anywhere, and
-  its `$cursor` is by-reference so `__clone` must rebind it manually. `Connection`
-  couples to the `\dibi::` static facade.
+- **`Fluent` has four process-global static config fields** mutable from anywhere.
+  `Connection` couples to the `\dibi::` static facade.
 - **`numOfQueries` counts CONNECT/BEGIN/COMMIT/etc. only when an event listener is
   registered** (`$this->onEvent ? new Event : null`); otherwise it stays 0.
 - User-facing how-to (the `%modifier` catalog, Fluent API, `fetchAssoc` descriptors,
