@@ -256,7 +256,10 @@ class Helpers
 		$driver = $connection->getDriver();
 		while (($s = fgets($handle)) !== false) {
 			$size += strlen($s);
-			if (strtoupper(substr($s, 0, 10)) === 'DELIMITER ') {
+			if (
+				strtoupper(substr($s, 0, 10)) === 'DELIMITER '
+				&& preg_match('~(?:\s++|(?:--|\#)[^\n]*+|/\*.*?\*/)*+\z~As', $sql) // only comments precede it, so it is not inside a string
+			) {
 				$delimiter = trim(substr($s, 10));
 
 			} elseif (substr($ts = rtrim($s), -strlen($delimiter)) === $delimiter) {
