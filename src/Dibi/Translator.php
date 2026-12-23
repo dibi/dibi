@@ -278,7 +278,7 @@ final class Translator
 
 				case 'by': // key ASC, key DESC
 					foreach ($value as $k => $v) {
-						if (is_array($v)) {
+						if (is_array($v) || $v instanceof Expression) {
 							$vx[] = $this->formatValue($v, 'ex');
 						} elseif (is_string($k)) {
 							$v = (is_string($v) ? strncasecmp($v, 'd', 1) : $v > 0) ? 'ASC' : 'DESC';

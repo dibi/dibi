@@ -648,6 +648,14 @@ Assert::same(
 );
 
 Assert::same(
+	reformat('SELECT * FROM table ORDER BY funkce([nazev_pole], 1) ASC, [jine_pole] DESC'),
+	$conn->translate('SELECT * FROM table ORDER BY %by', [
+		new Dibi\Expression('funkce([nazev_pole], ?) ASC', 1),
+		'jine_pole' => 'DESC',
+	]),
+);
+
+Assert::same(
 	reformat('INSERT INTO [test].*'),
 	$conn->translate('INSERT INTO [test.*]'),
 );
