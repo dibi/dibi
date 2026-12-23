@@ -36,6 +36,20 @@ Assert::same(
 );
 
 
+// minus sign and negative number do not make a comment --
+$conn->getSubstitutes()->delta = -1;
+
+Assert::same(
+	'SELECT 5- -1',
+	$conn->translate('SELECT 5-:delta:'),
+);
+
+Assert::same(
+	'SELECT 5- -1',
+	$conn->translate('SELECT %sql', '5-:delta:'),
+);
+
+
 // create new substitution :: (empty)  ==>  my_
 $conn->getSubstitutes()->{''} = 'my_';
 

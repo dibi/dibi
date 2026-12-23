@@ -68,7 +68,7 @@ final class Translator
 			// simple string means SQL
 			if (is_string($arg)) {
 				// speed-up - is regexp required?
-				$toSkip = strcspn($arg, '`[\'":%?');
+				$toSkip = strcspn($arg, '`[\'":%?-');
 
 				if (strlen($arg) === $toSkip) { // needn't be translated
 					$sql[] = $arg;
@@ -78,8 +78,9 @@ final class Translator
 						. preg_replace_callback(
 							<<<'XX'
 								/
-								(?=[`['":%?])                       ## speed-up
+								(?=[`['":%?-])                      ## speed-up
 								(?:
+									(?<!-)-(?=[:%?])|               ## minus before value
 									`(.+?)`|                        ## 1) `identifier`
 									\[(.+?)\]|                      ## 2) [identifier]
 									(')((?:''|[^'])*)'|             ## 3,4) string
@@ -418,14 +419,15 @@ final class Translator
 				case 'sql': // preserve as dibi-SQL  (TODO: leave only %ex)
 					$value = (string) $value;
 					// speed-up - is regexp required?
-					$toSkip = strcspn($value, '`[\'":');
+					$toSkip = strcspn($value, '`[\'":-');
 					if (strlen($value) !== $toSkip) {
 						$value = substr($value, 0, $toSkip)
 							. preg_replace_callback(
 								<<<'XX'
 									/
-									(?=[`['":])
+									(?=[`['":-])
 									(?:
+										(?<!-)-(?=:)|
 										`(.+?)`|
 										\[(.+?)]|
 										(')((?:''|[^'])*)'|
@@ -525,6 +527,9 @@ final class Translator
 		//    [10] => modifier (when called from self::translate())
 		//    [11] => placeholder (when called from self::translate())
 
+		if ($matches[0] === '-') {
+			return '- '; // the space prevents a comment -- when the value is negative
+		}
 
 		if (!empty($matches[11])) { // placeholder
 			$cursor = &$this->cursor;

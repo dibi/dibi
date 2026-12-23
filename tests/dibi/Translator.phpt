@@ -687,6 +687,23 @@ Assert::same(
 );
 
 
+// minus sign and negative number do not make a comment --
+Assert::same(
+	'SELECT 5- -1, 5- -1, 5- -1.5, 5- -1.5, 5- -1',
+	$conn->translate('SELECT 5-%i, 5-%i, 5-%f, 5-?, 5-?', -1, '-1', '-1.5', -1.5, new Dibi\Expression('%i', -1)),
+);
+
+Assert::same(
+	'SELECT 5- -1, 5 - -1, 5- 1',
+	$conn->translate('SELECT 5-%if%i%end, 5 - %i, 5-%i', true, -1, -1, 1),
+);
+
+Assert::same(
+	'SELECT 5--1',
+	$conn->translate('SELECT 5--%i', 1),
+);
+
+
 setlocale(LC_ALL, 'czech');
 
 Assert::same(
