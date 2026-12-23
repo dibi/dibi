@@ -269,8 +269,8 @@ class FirebirdDriver implements Dibi\Driver
 	 */
 	public function escapeLike(string $value, int $pos): string
 	{
-		$value = addcslashes($this->escapeText($value), '%_\\');
-		return ($pos & 1 ? "'%" : "'") . $value . ($pos & 2 ? "%'" : "'") . " ESCAPE '\\'";
+		$value = ($pos & 1 ? '%' : '') . addcslashes($value, '%_\\') . ($pos & 2 ? '%' : '');
+		return $this->escapeText($value) . " ESCAPE '\\'";
 	}
 
 

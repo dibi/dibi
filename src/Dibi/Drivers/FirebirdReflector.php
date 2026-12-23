@@ -84,7 +84,7 @@ class FirebirdReflector implements Dibi\Reflector
 				END AS NULLABLE
 			FROM RDB\$RELATION_FIELDS r
 				LEFT JOIN RDB\$FIELDS f ON r.RDB\$FIELD_SOURCE = f.RDB\$FIELD_NAME
-			WHERE r.RDB\$RELATION_NAME = '$table'
+			WHERE r.RDB\$RELATION_NAME = {$this->driver->escapeText($table)}
 			ORDER BY r.RDB\$FIELD_POSITION;
 		");
 		$columns = [];
@@ -121,7 +121,7 @@ class FirebirdReflector implements Dibi\Reflector
 			FROM RDB\$INDEX_SEGMENTS s
 				LEFT JOIN RDB\$INDICES i ON i.RDB\$INDEX_NAME = s.RDB\$INDEX_NAME
 				LEFT JOIN RDB\$RELATION_CONSTRAINTS r ON r.RDB\$INDEX_NAME = s.RDB\$INDEX_NAME
-			WHERE UPPER(i.RDB\$RELATION_NAME) = '$table'
+			WHERE UPPER(i.RDB\$RELATION_NAME) = {$this->driver->escapeText($table)}
 			ORDER BY s.RDB\$FIELD_POSITION
 		");
 		$indexes = [];
@@ -149,7 +149,7 @@ class FirebirdReflector implements Dibi\Reflector
 				TRIM(s.RDB\$FIELD_NAME) AS FIELD_NAME,
 			FROM RDB\$INDEX_SEGMENTS s
 				LEFT JOIN RDB\$RELATION_CONSTRAINTS r ON r.RDB\$INDEX_NAME = s.RDB\$INDEX_NAME
-			WHERE UPPER(i.RDB\$RELATION_NAME) = '$table'
+			WHERE UPPER(i.RDB\$RELATION_NAME) = {$this->driver->escapeText($table)}
 				AND r.RDB\$CONSTRAINT_TYPE = 'FOREIGN KEY'
 			ORDER BY s.RDB\$FIELD_POSITION
 		");
@@ -175,7 +175,7 @@ class FirebirdReflector implements Dibi\Reflector
 		$res = $this->driver->query("
 			SELECT TRIM(RDB\$INDEX_NAME)
 			FROM RDB\$INDICES
-			WHERE RDB\$RELATION_NAME = UPPER('$table')
+			WHERE RDB\$RELATION_NAME = UPPER({$this->driver->escapeText($table)})
 				AND RDB\$UNIQUE_FLAG IS NULL
 				AND RDB\$FOREIGN_KEY IS NULL;
 		");
@@ -196,7 +196,7 @@ class FirebirdReflector implements Dibi\Reflector
 		$res = $this->driver->query("
 			SELECT TRIM(RDB\$INDEX_NAME)
 			FROM RDB\$INDICES
-			WHERE RDB\$RELATION_NAME = UPPER('$table')
+			WHERE RDB\$RELATION_NAME = UPPER({$this->driver->escapeText($table)})
 				AND (
 					RDB\$UNIQUE_FLAG IS NOT NULL
 					OR RDB\$FOREIGN_KEY IS NOT NULL
@@ -242,7 +242,7 @@ class FirebirdReflector implements Dibi\Reflector
 				END AS TRIGGER_ENABLED
 			FROM RDB\$TRIGGERS
 			WHERE RDB\$SYSTEM_FLAG = 0"
-			. ($table === null ? ';' : " AND RDB\$RELATION_NAME = UPPER('$table');")
+			. ($table === null ? ';' : " AND RDB\$RELATION_NAME = UPPER({$this->driver->escapeText($table)});")
 		);
 		$triggers = [];
 		while ($row = $res->fetch(true)) {
@@ -270,7 +270,7 @@ class FirebirdReflector implements Dibi\Reflector
 			WHERE RDB$SYSTEM_FLAG = 0';
 		$q .= $table === null
 			? ';'
-			: " AND RDB\$RELATION_NAME = UPPER('$table')";
+			: " AND RDB\$RELATION_NAME = UPPER({$this->driver->escapeText($table)})";
 
 		$res = $this->driver->query($q);
 		$triggers = [];
