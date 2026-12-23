@@ -1,6 +1,9 @@
 [Dibi](http://dibiphp.com) - smart database layer for PHP  [![Buy me a coffee](https://files.nette.org/images/coffee1s.png)](https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=9XXL5ZJHAYQUN)
 =========================================================
 
+> [!WARNING]
+> Version 2.2 has reached its end of support. Please upgrade to the [latest version](https://github.com/dibi/dibi).
+
 [![Downloads this Month](https://img.shields.io/packagist/dm/dibi/dibi.svg)](https://packagist.org/packages/dibi/dibi)
 
 Database access functions in PHP are not standardised. This library
