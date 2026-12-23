@@ -21,11 +21,13 @@ class Helpers
 	/**
 	 * Prints out a syntax highlighted version of the SQL command or Result.
 	 * @param  string|Result  $sql
+	 * @param  bool|null  $html  null means HTML everywhere but in CLI
 	 */
-	public static function dump($sql = null, bool $return = false): ?string
+	public static function dump($sql = null, bool $return = false, ?bool $html = null): ?string
 	{
+		$html = $html ?? (PHP_SAPI !== 'cli');
 		ob_start();
-		if ($sql instanceof Result && PHP_SAPI === 'cli') {
+		if ($sql instanceof Result && !$html) {
 			$hasColors = (substr((string) getenv('TERM'), 0, 5) === 'xterm');
 			$maxLen = 0;
 			foreach ($sql as $i => $row) {
@@ -90,7 +92,7 @@ class Helpers
 
 			// syntax highlight
 			$highlighter = "#(/\\*.+?\\*/)|(\\*\\*.+?\\*\\*)|(?<=[\\s,(])($keywords1)(?=[\\s,)])|(?<=[\\s,(=])($keywords2)(?=[\\s,)=])#is";
-			if (PHP_SAPI === 'cli') {
+			if (!$html) {
 				if (substr((string) getenv('TERM'), 0, 5) === 'xterm') {
 					$sql = preg_replace_callback($highlighter, function (array $m) {
 						if (!empty($m[1])) { // comment
