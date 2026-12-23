@@ -270,7 +270,9 @@ class PdoDriver implements Dibi\Driver
 				return '[' . str_replace(']', ']]', $value) . ']';
 
 			default:
-				return $value;
+				return preg_match('#^[a-z_][a-z0-9_$]*\z#i', $value) // quoted name may be case sensitive
+					? $value
+					: '"' . str_replace('"', '""', $value) . '"';
 		}
 	}
 
