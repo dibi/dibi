@@ -110,7 +110,7 @@ class Fluent implements IDataSource
 	/** @var array */
 	private $flags = [];
 
-	/** @var array|null */
+	/** @var string|null  current clause */
 	private $cursor;
 
 	/** @var HashMap  normalized clauses */
@@ -140,33 +140,32 @@ class Fluent implements IDataSource
 				$this->clauses = array_fill_keys(self::$masks[$clause], null);
 			}
 
-			$this->cursor = &$this->clauses[$clause];
-			$this->cursor = [];
-			$this->command = $clause;
+			$this->cursor = $this->command = $clause;
+			$this->clauses[$clause] = [];
 		}
 
 		// auto-switch to a clause
 		if (isset(self::$clauseSwitches[$clause])) {
-			$this->cursor = &$this->clauses[self::$clauseSwitches[$clause]];
+			$this->cursor = self::$clauseSwitches[$clause];
 		}
 
 		if (array_key_exists($clause, $this->clauses)) {
 			// append to clause
-			$this->cursor = &$this->clauses[$clause];
+			$this->cursor = $clause;
 
 			// TODO: really delete?
 			if ($args === [self::REMOVE]) {
-				$this->cursor = null;
+				$this->clauses[$clause] = null;
 				return $this;
 			}
 
 			if (isset(self::$separators[$clause])) {
 				$sep = self::$separators[$clause];
 				if ($sep === false) { // means: replace
-					$this->cursor = [];
+					$this->clauses[$clause] = [];
 
-				} elseif (!empty($this->cursor)) {
-					$this->cursor[] = $sep;
+				} elseif (!empty($this->clauses[$clause])) {
+					$this->clauses[$clause][] = $sep;
 				}
 			}
 		} else {
@@ -175,12 +174,10 @@ class Fluent implements IDataSource
 				return $this;
 			}
 
-			$this->cursor[] = $clause;
+			$this->clauses[$this->cursor][] = $clause;
 		}
 
-		if ($this->cursor === null) {
-			$this->cursor = [];
-		}
+		$this->clauses[$this->cursor] = $this->clauses[$this->cursor] ?? [];
 
 		// special types or argument
 		if (count($args) === 1) {
@@ -216,7 +213,7 @@ class Fluent implements IDataSource
 				$arg = new Literal("($arg)");
 			}
 
-			$this->cursor[] = $arg;
+			$this->clauses[$this->cursor][] = $arg;
 		}
 
 		return $this;
@@ -228,11 +225,8 @@ class Fluent implements IDataSource
 	 */
 	public function clause(string $clause): self
 	{
-		$this->cursor = &$this->clauses[self::$normalizer->$clause];
-		if ($this->cursor === null) {
-			$this->cursor = [];
-		}
-
+		$this->cursor = self::$normalizer->$clause;
+		$this->clauses[$this->cursor] = $this->clauses[$this->cursor] ?? [];
 		return $this;
 	}
 
@@ -486,12 +480,6 @@ class Fluent implements IDataSource
 
 	public function __clone()
 	{
-		// remove references
-		foreach ($this->clauses as $clause => $val) {
-			$this->clauses[$clause] = &$val;
-			unset($val);
-		}
-
-		$this->cursor = &$foo;
+		// without the method, parent::__clone() in a descendant would end up in __call()
 	}
 }
