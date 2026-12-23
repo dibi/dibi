@@ -1,5 +1,9 @@
 # Upgrading dibi/dibi
 
+## 5.1.3
+
+- **Changed** `Dibi\Drivers\OdbcDriver::begin()` starts a transaction again, so changes that are not confirmed by `commit()` are lost; previously, since 5.0.1, every query was committed right away and `rollback()` had no effect; call `commit()` where it is missing (21cdbc48)
+
 ## 5.1.1
 
 - **Removed** `Dibi\Bridges\Nette\DibiExtension22` (replaced since 5.0.1): register `Dibi\Bridges\Nette\DibiExtension3` in the `extensions` section of the NEON configuration instead (dfacaae0)
@@ -57,6 +61,20 @@
 - **Changed** `dibi::$totalTime` is now a non-nullable `float` starting at `0.0`; previously it was untyped and `null` until the first query, so a `=== null` test no longer works (7acef0c3)
 - **Changed** `Dibi\DataSource::__toString()` now lets an exception from SQL generation propagate; previously the failure was reported with `E_USER_ERROR` and the method returned an empty string (8915b034)
 - **Changed** `Dibi\Fluent::__toString()` now lets an exception from SQL generation propagate; previously the failure was reported with `E_USER_ERROR` and the method returned an empty string (8915b034)
+
+## 4.2.9
+
+- **Changed** `Dibi\Fluent::in()` accepts a list or a subquery and the query fails with `Dibi\Exception` for a string, a number or `null`; previously such an argument was inserted as SQL or as an identifier; pass SQL as `Dibi\Expression` or with modifiers, as in `in('(%i)', $ids)`; also in 5.1.3 (f5b64b8f)
+- **Changed** `Dibi\Fluent::notIn()` accepts a list or a subquery and the query fails with `Dibi\Exception` for a string, a number or `null`; previously such an argument was inserted as SQL or as an identifier; pass SQL as `Dibi\Expression` or with modifiers, as in `notIn('(%i)', $ids)`; also in 5.1.3 (f5b64b8f)
+- **Changed** `Dibi\Fluent::limit()` accepts only a number in every command and the query fails with `Dibi\Exception` for any other string, `Dibi\Literal` or `Dibi\Expression`; previously only `SELECT` was checked and elsewhere (`UPDATE`, `DELETE`, `INSERT ... SELECT`, `WITH`) the argument was inserted as SQL; write `limit('5, 10')` as `limit(10)->offset(5)`; also in 5.1.3 (64be2a13)
+- **Changed** `Dibi\Fluent::offset()` accepts only a number in every command and the query fails with `Dibi\Exception` for any other string, `Dibi\Literal` or `Dibi\Expression`; previously only `SELECT` was checked and elsewhere (`UPDATE`, `DELETE`, `INSERT ... SELECT`, `WITH`) the argument was inserted as SQL; also in 5.1.3 (64be2a13)
+- **Changed** the `%ex` and `%sql` modifiers throw `Dibi\Exception` for an associative array, and so does an associative array used in place of a value in `%a`, `%l`, `%v` and `%m` or as an item of `%by`; previously the keys were ignored and the array was translated as an SQL expression; pass a list to `%ex`, `%sql` and `%by`, and `Dibi\Expression` elsewhere; also in 5.1.3 (d42c40a8)
+- **Changed** the `%and` and `%or` modifiers treat an associative array among their items as a set of conditions `key = value` joined by `AND`; previously the keys were dropped and the values were translated as an SQL expression; pass an expression as a list or `Dibi\Expression`; also in 5.1.3 (d42c40a8)
+- **Changed** `Dibi\DataSource::where()` treats an associative array as a set of conditions `key = value` joined by `AND`; previously the keys were dropped and the values were translated as an SQL expression, so `where(['active' => 'active = 1'])` now compares the column with a string; pass an expression as a string with parameters or as a list; also in 5.1.3 (d42c40a8)
+- **Changed** the `%in` modifier ignores the keys of the array, also in `Dibi\Fluent::in()`; previously a modifier in a key, as in `['id%i' => $id]`, was applied to the value; convert the values beforehand or use the `%l` modifier, which still reads the keys; also in 5.1.3 (d1ab621d)
+- **Changed** the `%in` modifier treats the items of a nested array as plain values, also in `Dibi\Fluent::in()`; previously a nested array was translated as an SQL expression with `E_USER_WARNING`; write the expression as `Dibi\Expression`; also in 5.1.3 (d1ab621d)
+- **Changed** the `%ex` modifier formats an object that is not iterable as if it had no modifier, so `Dibi\Literal` is inserted verbatim and an unsupported object throws `Dibi\Exception`; previously the object was expanded to its properties and their content was translated again, including identifiers in `[]` and substitutions; use `Dibi\Expression` for content to be translated; also in 5.1.3 (75f18afa)
+- **Changed** `Dibi\Drivers\PdoDriver::escapeIdentifier()` encloses an identifier other than a plain ASCII name in double quotes for databases without their own rules, such as Firebird or Informix; previously it was inserted unchanged; pass a name without its own quotes, otherwise it is quoted twice, and mind that a quoted name may be case-sensitive; also in 5.1.3 (2872f363)
 
 ## 4.2.6
 
