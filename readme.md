@@ -1,6 +1,9 @@
 [Dibi](http://dibiphp.com) - smart database layer for PHP
 =========================================================
 
+> [!WARNING]
+> Version 2.1 has not been supported since 1/2015. Please upgrade to the [latest version](https://github.com/dibi/dibi).
+
 Database access functions in PHP are not standardised. This library
 hides the differences between them, and above all, it gives you a very handy interface.
 
