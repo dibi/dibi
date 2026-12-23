@@ -605,9 +605,13 @@ XX
 
 			} elseif ($mod === 'ex') { // array expansion
 				$arg = $this->args[$cursor];
-				if (is_array($arg) && self::isAssociative($arg)) {
+				if ($arg instanceof \Traversable) {
+					$arg = iterator_to_array($arg);
+				}
+
+				if (is_object($arg) || (is_array($arg) && self::isAssociative($arg))) {
 					$cursor++;
-					return $this->formatValue($arg, 'ex');
+					return $this->formatValue($arg, is_array($arg) ? 'ex' : null);
 				}
 
 				array_splice($this->args, $cursor, 1, $arg);
