@@ -253,7 +253,8 @@ class Connection implements IConnection
 			if ($e->getSql()) {
 				Helpers::dump($e->getSql());
 			} else {
-				echo get_class($e) . ': ' . $e->getMessage() . (PHP_SAPI === 'cli' ? "\n" : '<br>');
+				$message = get_class($e) . ': ' . $e->getMessage();
+				echo PHP_SAPI === 'cli' ? "$message\n" : htmlspecialchars($message) . '<br>';
 			}
 
 			return false;
