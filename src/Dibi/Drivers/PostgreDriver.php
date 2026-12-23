@@ -59,7 +59,12 @@ class PostgreDriver implements Dibi\Driver
 					'host', 'hostaddr', 'port', 'dbname', 'user', 'password', 'connect_timeout', 'options', 'sslmode', 'service',
 				] as $key) {
 					if (isset($config[$key])) {
-						$string .= $key . '=' . $config[$key] . ' ';
+						$value = (string) $config[$key];
+						if (!preg_match("~('([^'\\\\]|\\\\.)*+'|(?!')([^\\s\\\\]|\\\\.)++)\\z~As", $value)) { // may be already escaped by the user
+							$value = "'" . addcslashes($value, "'\\") . "'";
+						}
+
+						$string .= "$key=$value ";
 					}
 				}
 			}
