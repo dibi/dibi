@@ -16,6 +16,37 @@ use function is_resource;
  */
 class SqlsrvResult implements Dibi\ResultDriver
 {
+	/** @see https://learn.microsoft.com/en-us/sql/connect/php/sqlsrv-field-metadata */
+	private const NativeTypes = [
+		-155 => 'datetimeoffset',
+		-154 => 'time',
+		-152 => 'xml',
+		-151 => 'udt',
+		-150 => 'sql_variant',
+		-11 => 'uniqueidentifier',
+		-10 => 'ntext',
+		-9 => 'nvarchar',
+		-8 => 'nchar',
+		-7 => 'bit',
+		-6 => 'tinyint',
+		-5 => 'bigint',
+		-4 => 'image',
+		-3 => 'varbinary',
+		-2 => 'binary',
+		-1 => 'text',
+		1 => 'char',
+		2 => 'numeric',
+		3 => 'decimal',
+		4 => 'int',
+		5 => 'smallint',
+		6 => 'float',
+		7 => 'real',
+		12 => 'varchar',
+		91 => 'date',
+		93 => 'datetime',
+	];
+
+
 	public function __construct(
 		/** @var resource */
 		private $resultSet,
@@ -67,10 +98,12 @@ class SqlsrvResult implements Dibi\ResultDriver
 	{
 		$columns = [];
 		foreach ((array) sqlsrv_field_metadata($this->resultSet) as $fieldMetadata) {
+			$type = self::NativeTypes[$fieldMetadata['Type']] ?? (string) $fieldMetadata['Type'];
 			$columns[] = [
 				'name' => $fieldMetadata['Name'],
 				'fullname' => $fieldMetadata['Name'],
-				'nativetype' => $fieldMetadata['Type'],
+				'nativetype' => $type,
+				'type' => $type === 'bit' ? Dibi\Type::Bool : null,
 			];
 		}
 
