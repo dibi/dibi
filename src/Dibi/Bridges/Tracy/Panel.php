@@ -61,7 +61,7 @@ class Panel implements Tracy\IBarPanel
 		if ($e instanceof Dibi\Exception && $e->getSql()) {
 			return [
 				'tab' => 'SQL',
-				'panel' => Helpers::dump($e->getSql(), return: true) ?? '',
+				'panel' => Helpers::dump($e->getSql(), return: true, html: true) ?? '',
 			];
 		}
 
@@ -118,7 +118,7 @@ class Panel implements Tracy\IBarPanel
 					? $this->explain
 					: ($connection->getConfig('driver') === 'oracle' ? 'EXPLAIN PLAN FOR' : 'EXPLAIN');
 				try {
-					$explain = @Helpers::dump($connection->nativeQuery("$cmd $event->sql"), return: true); // @ the result of EXPLAIN may not be fetchable, e.g. on Oracle
+					$explain = @Helpers::dump($connection->nativeQuery("$cmd $event->sql"), return: true, html: true); // @ the result of EXPLAIN may not be fetchable, e.g. on Oracle
 				} catch (Dibi\Exception) {
 				}
 
@@ -136,6 +136,7 @@ class Panel implements Tracy\IBarPanel
 				. Helpers::dump(
 					strlen($event->sql) > self::$maxLength ? substr($event->sql, 0, self::$maxLength) . '...' : $event->sql,
 					return: true,
+					html: true,
 				);
 			if ($explain) {
 				$s .= "<div id='tracy-debug-DibiProfiler-row-$counter' class='tracy-collapsed'>{$explain}</div>";
