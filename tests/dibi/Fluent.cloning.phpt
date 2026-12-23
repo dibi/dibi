@@ -36,18 +36,6 @@ Assert::same(reformat('DELETE FROM [table] WHERE id = 1'), (string) $fluent);
 Assert::same(reformat('DELETE FROM [table] WHERE id = 1 AND [cd] IN (5)'), (string) $dolly);
 
 
-class MyFluent extends Fluent
-{
-	public function __clone()
-	{
-		parent::__clone();
-	}
-}
-
-$dolly = clone (new MyFluent($conn))->select('*')->from('table');
-Assert::same(reformat('SELECT * FROM [table] WHERE x=1'), (string) $dolly->where('x=1'));
-
-
 $fluent = $conn->select('*')->from('table')->join('second');
 $dolly = clone $fluent;
 $dolly->on('x = y');

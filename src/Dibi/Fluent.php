@@ -471,10 +471,4 @@ class Fluent implements IDataSource
 
 		return strtoupper(preg_replace('#[a-z](?=[A-Z])#', '$0 ', $s));
 	}
-
-
-	public function __clone()
-	{
-		// without the method, parent::__clone() in a descendant would end up in __call()
-	}
 }
