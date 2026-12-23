@@ -7,7 +7,7 @@
 
 namespace Dibi;
 
-use function array_key_exists, count, func_get_args, is_array, is_string;
+use function array_key_exists, count, func_get_args, is_array, is_object, is_string;
 
 
 /**
@@ -66,6 +66,7 @@ class Fluent implements IDataSource
 		'SELECT' => '%n',
 		'FROM' => '%n',
 		'IN' => '%in',
+		'NOT IN' => '%in',
 		'VALUES' => '%l',
 		'SET' => '%a',
 		'WHERE' => '%and',
@@ -188,6 +189,9 @@ class Fluent implements IDataSource
 
 			} elseif (($clause === 'LIMIT' || $clause === 'OFFSET') && $this->command !== 'SELECT') { // SELECT uses %lmt & %ofs
 				$args = ['%i', $arg];
+
+			} elseif (($clause === 'IN' || $clause === 'NOT IN') && !is_object($arg)) { // string is not SQL here
+				$args = ['%in', $arg];
 
 			} elseif (is_string($arg) && preg_match('#^[a-z:_][a-z0-9_.:]*\z#i', $arg)) { // identifier
 				$args = [$clause === 'AS' ? '%N' : '%n', $arg];

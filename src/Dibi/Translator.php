@@ -469,6 +469,7 @@ final class Translator
 				case 'and':
 				case 'or':
 				case 'a':
+				case 'in':
 				case 'l':
 				case 'v':
 					$type = gettype($value);
