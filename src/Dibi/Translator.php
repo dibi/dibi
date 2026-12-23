@@ -201,7 +201,7 @@ final class Translator
 								$vx[] = $k . $op . $v;
 							}
 						} else {
-							$vx[] = $this->formatValue($v, 'ex');
+							$vx[] = $this->formatValue($v, is_array($v) && is_string(array_key_first($v)) ? 'and' : 'ex');
 						}
 					}
 
@@ -298,7 +298,9 @@ final class Translator
 					// break omitted
 				case 'ex':
 				case 'sql':
-					return $this->connection->translate(...$value);
+					return is_string(array_key_first($value))
+						? $this->errors[] = '**Associative array is not an expression**'
+						: $this->connection->translate(...$value);
 
 				default:  // value, value, value - all with the same modifier
 					foreach ($value as $v) {
@@ -587,7 +589,13 @@ final class Translator
 				return '';
 
 			} elseif ($mod === 'ex') { // array expansion
-				array_splice($this->args, $cursor, 1, $this->args[$cursor]);
+				$arg = $this->args[$cursor];
+				if (is_array($arg) && is_string(array_key_first($arg))) {
+					$cursor++;
+					return $this->formatValue($arg, 'ex');
+				}
+
+				array_splice($this->args, $cursor, 1, $arg);
 				return '';
 
 			} elseif ($mod === 'lmt') { // apply limit
