@@ -508,12 +508,16 @@ class Result implements IDataSource
 				$row[$key] = ((bool) $value) && $value !== 'f' && $value !== 'F';
 
 			} elseif ($type === Type::DateTime || $type === Type::Date || $type === Type::Time) {
-				if ($value && !str_starts_with((string) $value, '0000-00')) { // '', null, false, '0000-00-00', ...
+				if ($value instanceof \DateTimeInterface) {
+					$value = DateTime::createFromInterface($value);
+				} elseif ($value && !str_starts_with((string) $value, '0000-00')) { // '', null, false, '0000-00-00', ...
 					$value = new DateTime($value);
-					$row[$key] = $format ? $value->format($format) : $value;
 				} else {
-					$row[$key] = null;
+					$value = null;
 				}
+
+				$row[$key] = $format ? $value?->format($format) : $value;
+
 			} elseif ($type === Type::TimeInterval) {
 				preg_match('#^(-?)(\d+)\D(\d+)\D(\d+)\z#', $value, $m);
 				$value = new \DateInterval("PT$m[2]H$m[3]M$m[4]S");

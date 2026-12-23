@@ -257,6 +257,7 @@ test('dateTime conversion with object instantiation', function () {
 	Assert::equal(['col' => new Dibi\DateTime('00:00:00')], $result->test(['col' => '00:00:00']));
 	Assert::equal(['col' => new Dibi\DateTime('2015-10-13')], $result->test(['col' => '2015-10-13']));
 	Assert::equal(['col' => new Dibi\DateTime('2015-10-13 14:30')], $result->test(['col' => '2015-10-13 14:30']));
+	Assert::equal(['col' => new Dibi\DateTime('2015-10-13 14:30')], $result->test(['col' => new DateTime('2015-10-13 14:30')]));
 });
 
 
