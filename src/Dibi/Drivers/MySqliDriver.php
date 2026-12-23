@@ -338,8 +338,9 @@ class MySqliDriver implements Dibi\Driver
 	 */
 	public function escapeLike(string $value, int $pos): string
 	{
-		$value = addcslashes(str_replace('\\', '\\\\', $value), "\x00\n\r\\'%_");
-		return ($pos & 1 ? "'%" : "'") . $value . ($pos & 2 ? "%'" : "'");
+		$value = ($pos & 1 ? '%' : '') . addcslashes($value, '\%_') . ($pos & 2 ? '%' : '');
+		return $this->escapeText($value)
+			. ($this->escapeText('\\') === "'\\'" ? " ESCAPE '\\'" : ''); // NO_BACKSLASH_ESCAPES has no default escape character
 	}
 
 
