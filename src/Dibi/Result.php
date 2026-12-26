@@ -519,9 +519,10 @@ class Result implements IDataSource
 				$row[$key] = $format ? $value?->format($format) : $value;
 
 			} elseif ($type === Type::TimeInterval) {
-				preg_match('#^(-?)(\d+)\D(\d+)\D(\d+)\z#', $value, $m);
+				preg_match('#^(-?)(\d+)\D(\d+)\D(\d+)(\.\d+)?\z#', $value, $m);
 				$value = new \DateInterval("PT$m[2]H$m[3]M$m[4]S");
 				$value->invert = (int) (bool) $m[1];
+				$value->f = (float) ($m[5] ?? 0) + 1e-7; // the property truncates to microseconds instead of rounding
 				$row[$key] = $format ? $value->format($format) : $value;
 
 			} elseif ($type === Type::Binary) {

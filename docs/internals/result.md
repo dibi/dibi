@@ -15,9 +15,9 @@ The behaviors that surprise:
   PostgreSQL's `'f'`).
 - **Datetime/date/time**: `'0000-00…'` (and empty) → **`null`**, so a zero date does not
   become a bogus `DateTime`.
-- **`Type::TimeInterval` (a `TIME` column) drops fractional seconds.** It parses with
-  `#^(-?)(\d+)\D(\d+)\D(\d+)\z#` into `H`/`M`/`S` only, so a `TIME(3)` value's microseconds
-  fall outside the pattern and are lost.
+- **`Type::TimeInterval` (a `TIME` column)** becomes a `DateInterval`. Its property `$f`
+  **truncates** to microseconds instead of rounding, so a tenth of a microsecond is added;
+  without it about one value in a hundred comes out a microsecond lower.
 - **JSON** decodes by the configured format (`'string'`/legacy `'native'` → raw text,
   otherwise `json_decode` to array/object). The fallback for an unknown type **throws**.
 

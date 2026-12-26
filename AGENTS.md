@@ -73,8 +73,8 @@ docker compose down
   `PdoDriver` branches on `$driverName`. **Constraint-exception mapping is asymmetric**
   - MySqli/Postgre/Oracle/Sqlite and their PDO variants map to typed exceptions;
   ODBC/Sqlsrv/Firebird/PDO-odbc/sqlsrv/mssql do **not**.
-- **`Result::normalize` is a long `elseif` over `Type` string constants;** `TIME(3)`
-  drops fractional seconds and `0000-00-...` becomes `null` - edge cases to preserve.
+- **`Result::normalize` is a long `elseif` over `Type` string constants;** `0000-00-...`
+  becomes `null` - an edge case to preserve.
 - **`Fluent` has four process-global static config fields** mutable from anywhere.
   `Connection` couples to the `\dibi::` static facade.
 - **`numOfQueries` counts CONNECT/BEGIN/COMMIT/etc. only when an event listener is
