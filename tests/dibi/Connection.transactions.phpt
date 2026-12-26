@@ -116,6 +116,41 @@ test('nested transaction() call success', function () use ($conn) {
 });
 
 
+test('failed nested transaction() is rolled back when the outer one goes on', function () use ($conn) {
+	$conn->transaction(function () use ($conn) {
+		$conn->query('INSERT INTO [products]', ['title' => 'outer']);
+		Assert::exception(
+			fn() => $conn->transaction(function () use ($conn) {
+				$conn->query('INSERT INTO [products]', ['title' => 'nested']);
+				$conn->transaction(fn() => $conn->query('INSERT INTO [products]', ['title' => 'deep']));
+				$conn->query('SELECT nonsense');
+			}),
+			Dibi\DriverException::class,
+			'%A%nonsense%A?%',
+		);
+		$conn->transaction(fn() => $conn->query('INSERT INTO [products]', ['title' => 'nested 2']));
+	});
+	Assert::same(
+		['outer', 'nested 2'],
+		$conn->query('SELECT [title] FROM [products] WHERE [title] IN %in ORDER BY [product_id]', ['outer', 'nested', 'deep', 'nested 2'])
+			->fetchPairs(null, 'title'),
+	);
+	$conn->query('DELETE FROM [products] WHERE [title] IN %in', ['outer', 'nested 2']);
+});
+
+
+test('transaction() after begin() is a part of the manual transaction', function () use ($conn) {
+	$conn->begin();
+	$conn->transaction(fn() => $conn->query('INSERT INTO [products]', ['title' => 'Test product']));
+	$conn->rollback();
+	Assert::same(7, (int) $conn->query('SELECT COUNT(*) FROM [products]')->fetchSingle());
+
+	$conn->transaction(fn() => $conn->query('INSERT INTO [products]', ['title' => 'after rollback']));
+	Assert::same(8, (int) $conn->query('SELECT COUNT(*) FROM [products]')->fetchSingle());
+	$conn->query('DELETE FROM [products] WHERE [title] = %s', 'after rollback');
+});
+
+
 test('begin(), commit() & rollback() calls are forbidden in transaction()', function () use ($conn) {
 	Assert::exception(
 		fn() => $conn->transaction(function (Dibi\Connection $connection) {

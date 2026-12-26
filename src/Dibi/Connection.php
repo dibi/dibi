@@ -36,6 +36,7 @@ class Connection implements IConnection
 	private bool $sortTranslators = false;
 	private HashMap $substitutes;
 	private int $transactionDepth = 0;
+	private bool $inTransaction = false;
 
 
 	/**
@@ -170,6 +171,7 @@ class Connection implements IConnection
 		if ($this->driver) {
 			$this->driver->disconnect();
 			$this->driver = $this->translator = null;
+			$this->inTransaction = false;
 		}
 	}
 
@@ -341,29 +343,9 @@ class Connection implements IConnection
 	 */
 	public function begin(?string $savepoint = null): void
 	{
-		if ($this->transactionDepth !== 0) {
-			throw new \LogicException(__METHOD__ . '() call is forbidden inside a transaction() callback');
-		}
-
-		if (!$this->driver) {
-			$this->connect();
-			assert($this->driver !== null);
-		}
-
-		$event = $this->onEvent ? new Event($this, Event::BEGIN, $savepoint) : null;
-		try {
-			$this->driver->begin($savepoint);
-		} catch (DriverException $e) {
-			if ($event) {
-				$this->onEvent($event->done($e));
-			}
-
-			throw $e;
-		}
-
-		if ($event) {
-			$this->onEvent($event->done());
-		}
+		$this->checkManualTransaction(__METHOD__);
+		$this->controlTransaction(Event::BEGIN, $savepoint);
+		$this->inTransaction = $this->inTransaction || !$savepoint;
 	}
 
 
@@ -372,29 +354,9 @@ class Connection implements IConnection
 	 */
 	public function commit(?string $savepoint = null): void
 	{
-		if ($this->transactionDepth !== 0) {
-			throw new \LogicException(__METHOD__ . '() call is forbidden inside a transaction() callback');
-		}
-
-		if (!$this->driver) {
-			$this->connect();
-			assert($this->driver !== null);
-		}
-
-		$event = $this->onEvent ? new Event($this, Event::COMMIT, $savepoint) : null;
-		try {
-			$this->driver->commit($savepoint);
-		} catch (DriverException $e) {
-			if ($event) {
-				$this->onEvent($event->done($e));
-			}
-
-			throw $e;
-		}
-
-		if ($event) {
-			$this->onEvent($event->done());
-		}
+		$this->checkManualTransaction(__METHOD__);
+		$this->inTransaction = $this->inTransaction && $savepoint;
+		$this->controlTransaction(Event::COMMIT, $savepoint);
 	}
 
 
@@ -403,18 +365,35 @@ class Connection implements IConnection
 	 */
 	public function rollback(?string $savepoint = null): void
 	{
-		if ($this->transactionDepth !== 0) {
-			throw new \LogicException(__METHOD__ . '() call is forbidden inside a transaction() callback');
-		}
+		$this->checkManualTransaction(__METHOD__);
+		$this->inTransaction = $this->inTransaction && $savepoint;
+		$this->controlTransaction(Event::ROLLBACK, $savepoint);
+	}
 
+
+	private function checkManualTransaction(string $method): void
+	{
+		if ($this->transactionDepth !== 0) {
+			throw new \LogicException($method . '() call is forbidden inside a transaction() callback');
+		}
+	}
+
+
+	/** @param  Event::BEGIN|Event::COMMIT|Event::ROLLBACK  $type */
+	private function controlTransaction(int $type, ?string $savepoint): void
+	{
 		if (!$this->driver) {
 			$this->connect();
 			assert($this->driver !== null);
 		}
 
-		$event = $this->onEvent ? new Event($this, Event::ROLLBACK, $savepoint) : null;
+		$event = $this->onEvent ? new Event($this, $type, $savepoint) : null;
 		try {
-			$this->driver->rollback($savepoint);
+			match ($type) {
+				Event::BEGIN => $this->driver->begin($savepoint),
+				Event::COMMIT => $this->driver->commit($savepoint),
+				Event::ROLLBACK => $this->driver->rollback($savepoint),
+			};
 		} catch (DriverException $e) {
 			if ($event) {
 				$this->onEvent($event->done($e));
@@ -430,31 +409,73 @@ class Connection implements IConnection
 
 
 	/**
+	 * Runs the callback in a transaction, or in a savepoint when a transaction is already active.
 	 * @template T
 	 * @param  callable(self): T  $callback
 	 * @return T
 	 */
 	public function transaction(callable $callback): mixed
 	{
-		if ($this->transactionDepth === 0) {
-			$this->begin();
+		if ($this->inTransaction) {
+			return $this->nestedTransaction($callback);
+		}
+
+		$this->begin();
+		$this->transactionDepth++;
+		try {
+			$res = $callback($this);
+		} catch (\Throwable $e) {
+			$this->transactionDepth--;
+			$this->rollback();
+			throw $e;
+		}
+
+		$this->transactionDepth--;
+		$this->commit();
+		return $res;
+	}
+
+
+	/**
+	 * @template T
+	 * @param  callable(self): T  $callback
+	 * @return T
+	 */
+	private function nestedTransaction(callable $callback): mixed
+	{
+		$savepoint = 'dibi_' . ($this->transactionDepth + 1);
+		try {
+			$this->controlTransaction(Event::BEGIN, $savepoint);
+		} catch (NotSupportedException) {
+			$savepoint = null; // callback is just a part of the outer transaction
 		}
 
 		$this->transactionDepth++;
 		try {
 			$res = $callback($this);
 		} catch (\Throwable $e) {
-			$this->transactionDepth--;
-			if ($this->transactionDepth === 0) {
-				$this->rollback();
+			try {
+				if ($savepoint) {
+					$this->controlTransaction(Event::ROLLBACK, $savepoint);
+				}
+			} catch (DriverException) {
+				// savepoint is gone, e.g. after a deadlock; the original exception matters
 			}
 
 			throw $e;
+
+		} finally {
+			$this->transactionDepth--;
 		}
 
-		$this->transactionDepth--;
-		if ($this->transactionDepth === 0) {
-			$this->commit();
+		try {
+			if ($savepoint) {
+				$this->controlTransaction(Event::COMMIT, $savepoint);
+			}
+		} catch (DriverException $e) {
+			if ($e->getCode() !== 1305) { // MySQL drops savepoints when a statement such as CREATE TABLE commits implicitly
+				throw $e;
+			}
 		}
 
 		return $res;

@@ -36,7 +36,7 @@ ODBC (native or PDO drivers). Zero production dependencies.
 vendor/bin/tester tests -s        # or: composer tester
 vendor/bin/tester tests/dibi/DataSource.phpt -s
 
-# Static analysis (PHPStan level 5)
+# Static analysis (PHPStan level 8)
 composer phpstan
 ```
 
@@ -65,10 +65,10 @@ docker compose down
   array; `translate()` throws when `$errors` is non-empty. The `**` is just a stripped
   delimiter, **not** the decision signal - don't switch to scanning the SQL for `**`.
   `%sN`/`%iN` turn `=== 0`/`''` into `NULL` (but not `'0'` or `0.0`).
-- **Nested `transaction()` is a counter no-op with NO savepoints.** The drivers have a
-  savepoint API but `transaction()` doesn't use it, so an inner failure can leave an
-  outer partial commit - a real footgun. Manual `begin/commit/rollback` inside a
-  `transaction()` callback is forbidden.
+- **Nested `transaction()` is a savepoint, except where the driver has none.** ODBC and
+  Firebird throw `NotSupportedException` and the callback is then a mere part of the
+  outer transaction, so its failure alone rolls nothing back. Manual
+  `begin/commit/rollback` inside a `transaction()` callback is forbidden.
 - **Per-driver duplication is real:** `applyLimit` is copied across ~8 drivers and
   `PdoDriver` branches on `$driverName`. **Constraint-exception mapping is asymmetric**
   - MySqli/Postgre/Oracle/Sqlite and their PDO variants map to typed exceptions;

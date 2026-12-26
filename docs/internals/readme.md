@@ -6,8 +6,8 @@ don't share much context, so this is split by seam:
 
 - **[translator.md](translator.md)** — the `%modifier` SQL builder and its unusual
   in-band error reporting.
-- **[transactions.md](transactions.md)** — the nested-`transaction()` no-op and the
-  partial-commit footgun.
+- **[transactions.md](transactions.md)** — savepoints of a nested `transaction()` and
+  the drivers without them.
 - **[drivers.md](drivers.md)** — per-dialect duplication and the constraint-exception
   mapping asymmetry.
 - **[result.md](result.md)** — DB→PHP type normalization and its edge cases.
