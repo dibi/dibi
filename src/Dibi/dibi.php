@@ -44,7 +44,7 @@ class dibi
 		IDENTIFIER = 'n';
 
 	/** version */
-	public const VERSION = '4.2.8';
+	public const VERSION = '4.2.9';
 
 	/** sorting order */
 	public const
