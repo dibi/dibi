@@ -16,19 +16,11 @@ function buildPdoDriver(?int $errorMode)
 }
 
 
-// PDO error mode: exception
-Assert::exception(
-	fn() => buildPdoDriver(PDO::ERRMODE_EXCEPTION),
-	Dibi\DriverException::class,
-	'PDO connection in exception or warning error mode is not supported.',
-);
-
-
 // PDO error mode: warning
 Assert::exception(
 	fn() => buildPdoDriver(PDO::ERRMODE_WARNING),
 	Dibi\DriverException::class,
-	'PDO connection in exception or warning error mode is not supported.',
+	'PDO connection in warning error mode is not supported.',
 );
 
 
@@ -36,3 +28,21 @@ test(
 	'PDO error mode: explicitly set silent',
 	fn() => buildPdoDriver(PDO::ERRMODE_SILENT),
 );
+
+
+test(
+	'PDO error mode: default, which is exception',
+	fn() => buildPdoDriver(null),
+);
+
+
+test('PDO error mode: exception thrown while fetching is converted', function () {
+	$conn = new Dibi\Connection(['driver' => 'pdo', 'resource' => new PDO('sqlite::memory:')]);
+	$res = $conn->query('SELECT 1 UNION ALL SELECT abs(-9223372036854775807 - 1)');
+	Assert::exception(
+		fn() => $res->fetchAll(),
+		Dibi\DriverException::class,
+		'%a%integer overflow',
+		1,
+	);
+});

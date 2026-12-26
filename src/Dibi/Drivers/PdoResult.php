@@ -39,7 +39,11 @@ class PdoResult implements Dibi\ResultDriver
 	 */
 	public function fetch(bool $assoc): ?array
 	{
-		return Helpers::false2Null($this->resultSet->fetch($assoc ? PDO::FETCH_ASSOC : PDO::FETCH_NUM));
+		try {
+			return Helpers::false2Null($this->resultSet->fetch($assoc ? PDO::FETCH_ASSOC : PDO::FETCH_NUM));
+		} catch (\PDOException $e) {
+			throw new Dibi\DriverException($e->getMessage(), $e->errorInfo[1] ?? 0);
+		}
 	}
 
 
@@ -70,7 +74,12 @@ class PdoResult implements Dibi\ResultDriver
 		$count = $this->resultSet->columnCount();
 		$columns = [];
 		for ($i = 0; $i < $count; $i++) {
-			$row = @$this->resultSet->getColumnMeta($i); // @ is escalated to exception
+			try {
+				$row = @$this->resultSet->getColumnMeta($i); // @ is escalated to exception
+			} catch (\PDOException) {
+				$row = false;
+			}
+
 			if ($row === false) {
 				throw new Dibi\NotSupportedException('Driver does not support meta data.');
 			}

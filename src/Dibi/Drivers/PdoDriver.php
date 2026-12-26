@@ -21,7 +21,7 @@ use function extension_loaded, in_array, sprintf;
  *   - username (or user)
  *   - password (or pass)
  *   - options (array) => driver specific options {@see PDO::__construct}
- *   - resource (PDO) => existing connection
+ *   - resource (PDO) => existing connection, in silent or exception error mode
  */
 class PdoDriver implements Dibi\Driver
 {
@@ -48,8 +48,8 @@ class PdoDriver implements Dibi\Driver
 			$this->connection = $config['resource'];
 			unset($config['resource'], $config['pdo']);
 
-			if ($this->connection->getAttribute(PDO::ATTR_ERRMODE) !== PDO::ERRMODE_SILENT) {
-				throw new Dibi\DriverException('PDO connection in exception or warning error mode is not supported.');
+			if (!in_array($this->connection->getAttribute(PDO::ATTR_ERRMODE), [PDO::ERRMODE_SILENT, PDO::ERRMODE_EXCEPTION], true)) {
+				throw new Dibi\DriverException('PDO connection in warning error mode is not supported.');
 			}
 		} else {
 			try {
@@ -83,7 +83,12 @@ class PdoDriver implements Dibi\Driver
 	 */
 	public function query(string $sql): ?Dibi\ResultDriver
 	{
-		$res = $this->connection->query($sql);
+		try {
+			$res = $this->connection->query($sql);
+		} catch (\PDOException) {
+			$res = false;
+		}
+
 		if ($res) {
 			$this->affectedRows = $res->rowCount();
 			return $res->columnCount() ? $this->createResultDriver($res) : null;
@@ -118,7 +123,7 @@ class PdoDriver implements Dibi\Driver
 	 */
 	public function getInsertId(?string $sequence): ?int
 	{
-		return Helpers::intVal($this->connection->lastInsertId($sequence));
+		return Helpers::intVal($this->call('lastInsertId', $sequence));
 	}
 
 
@@ -130,10 +135,8 @@ class PdoDriver implements Dibi\Driver
 	{
 		if ($savepoint) {
 			$this->querySavepoint($savepoint, 'SAVEPOINT', 'SAVE TRANSACTION');
-
-		} elseif (!$this->connection->beginTransaction()) {
-			$err = $this->connection->errorInfo();
-			throw new Dibi\DriverException("SQLSTATE[$err[0]]: $err[2]", $err[1] ?? 0);
+		} else {
+			$this->call('beginTransaction');
 		}
 	}
 
@@ -148,9 +151,8 @@ class PdoDriver implements Dibi\Driver
 			if (!in_array($this->driverName, ['oci', 'sqlsrv', 'dblib', 'mssql'], true)) { // these release it with the transaction
 				$this->querySavepoint($savepoint, 'RELEASE SAVEPOINT');
 			}
-		} elseif (!$this->connection->commit()) {
-			$err = $this->connection->errorInfo();
-			throw new Dibi\DriverException("SQLSTATE[$err[0]]: $err[2]", $err[1] ?? 0);
+		} else {
+			$this->call('commit');
 		}
 	}
 
@@ -163,10 +165,8 @@ class PdoDriver implements Dibi\Driver
 	{
 		if ($savepoint) {
 			$this->querySavepoint($savepoint, 'ROLLBACK TO SAVEPOINT', 'ROLLBACK TRANSACTION');
-
-		} elseif (!$this->connection->rollBack()) {
-			$err = $this->connection->errorInfo();
-			throw new Dibi\DriverException("SQLSTATE[$err[0]]: $err[2]", $err[1] ?? 0);
+		} else {
+			$this->call('rollBack');
 		}
 	}
 
@@ -178,6 +178,31 @@ class PdoDriver implements Dibi\Driver
 			'sqlsrv', 'dblib', 'mssql' => $sqlServerCommand,
 			default => $command,
 		} . ' ' . $this->escapeIdentifier($savepoint));
+	}
+
+
+	/**
+	 * Calls a method of PDO and throws its error in the same way in every error mode.
+	 * @throws Dibi\DriverException
+	 */
+	private function call(string $method, mixed ...$args): mixed
+	{
+		try {
+			$res = $this->connection->$method(...$args);
+		} catch (\PDOException $e) {
+			if (!$e->errorInfo) { // error of PDO itself, not of the database
+				throw new Dibi\DriverException($e->getMessage());
+			}
+
+			$res = false;
+		}
+
+		if ($res === false) {
+			[$sqlState, $code, $message] = $this->connection->errorInfo();
+			throw new Dibi\DriverException("SQLSTATE[$sqlState]: $message", $code ?? 0);
+		}
+
+		return $res;
 	}
 
 
@@ -243,7 +268,12 @@ class PdoDriver implements Dibi\Driver
 
 	private function quote(string $value, int $type): string
 	{
-		$res = $this->connection->quote($value, $type);
+		try {
+			$res = $this->connection->quote($value, $type);
+		} catch (\PDOException) {
+			$res = false;
+		}
+
 		return $res === false
 			? throw new Dibi\DriverException('Value cannot be escaped, it is probably not valid in the charset of the connection.')
 			: $res;
