@@ -250,8 +250,8 @@ class SqlsrvDriver implements Dibi\Driver
 	 */
 	public function escapeLike(string $value, int $pos): string
 	{
-		$value = strtr($value, ["'" => "''", '%' => '[%]', '_' => '[_]', '[' => '[[]']);
-		return ($pos & 1 ? "'%" : "'") . $value . ($pos & 2 ? "%'" : "'");
+		$value = strtr($value, ['%' => '[%]', '_' => '[_]', '[' => '[[]']);
+		return $this->escapeText(($pos & 1 ? '%' : '') . $value . ($pos & 2 ? '%' : ''));
 	}
 
 
