@@ -10,7 +10,7 @@ namespace Dibi\Drivers;
 use Dibi;
 use Dibi\Helpers;
 use PDO;
-use function extension_loaded, sprintf;
+use function extension_loaded, in_array, sprintf;
 
 
 /**
@@ -128,7 +128,10 @@ class PdoDriver implements Dibi\Driver
 	 */
 	public function begin(?string $savepoint = null): void
 	{
-		if (!$this->connection->beginTransaction()) {
+		if ($savepoint) {
+			$this->querySavepoint($savepoint, 'SAVEPOINT', 'SAVE TRANSACTION');
+
+		} elseif (!$this->connection->beginTransaction()) {
 			$err = $this->connection->errorInfo();
 			throw new Dibi\DriverException("SQLSTATE[$err[0]]: $err[2]", $err[1] ?? 0);
 		}
@@ -141,7 +144,11 @@ class PdoDriver implements Dibi\Driver
 	 */
 	public function commit(?string $savepoint = null): void
 	{
-		if (!$this->connection->commit()) {
+		if ($savepoint) {
+			if (!in_array($this->driverName, ['oci', 'sqlsrv', 'dblib', 'mssql'], true)) { // these release it with the transaction
+				$this->querySavepoint($savepoint, 'RELEASE SAVEPOINT');
+			}
+		} elseif (!$this->connection->commit()) {
 			$err = $this->connection->errorInfo();
 			throw new Dibi\DriverException("SQLSTATE[$err[0]]: $err[2]", $err[1] ?? 0);
 		}
@@ -154,10 +161,23 @@ class PdoDriver implements Dibi\Driver
 	 */
 	public function rollback(?string $savepoint = null): void
 	{
-		if (!$this->connection->rollBack()) {
+		if ($savepoint) {
+			$this->querySavepoint($savepoint, 'ROLLBACK TO SAVEPOINT', 'ROLLBACK TRANSACTION');
+
+		} elseif (!$this->connection->rollBack()) {
 			$err = $this->connection->errorInfo();
 			throw new Dibi\DriverException("SQLSTATE[$err[0]]: $err[2]", $err[1] ?? 0);
 		}
+	}
+
+
+	private function querySavepoint(string $savepoint, string $command, string $sqlServerCommand = ''): void
+	{
+		$this->query(match ($this->driverName) {
+			'odbc' => throw new Dibi\NotSupportedException('Savepoints are not supported in ODBC.'),
+			'sqlsrv', 'dblib', 'mssql' => $sqlServerCommand,
+			default => $command,
+		} . ' ' . $this->escapeIdentifier($savepoint));
 	}
 
 

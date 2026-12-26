@@ -147,7 +147,11 @@ class OracleDriver implements Dibi\Driver
 	 */
 	public function begin(?string $savepoint = null): void
 	{
-		$this->autocommit = false;
+		if ($savepoint) {
+			$this->query("SAVEPOINT {$this->escapeName($savepoint)}");
+		} else {
+			$this->autocommit = false;
+		}
 	}
 
 
@@ -157,7 +161,10 @@ class OracleDriver implements Dibi\Driver
 	 */
 	public function commit(?string $savepoint = null): void
 	{
-		if (!oci_commit($this->connection)) {
+		if ($savepoint) { // it is released with the transaction
+			return;
+
+		} elseif (!oci_commit($this->connection)) {
 			$err = oci_error($this->connection);
 			throw new Dibi\DriverException($err['message'] ?? 'Unknown error', $err['code'] ?? 0);
 		}
@@ -172,7 +179,11 @@ class OracleDriver implements Dibi\Driver
 	 */
 	public function rollback(?string $savepoint = null): void
 	{
-		if (!oci_rollback($this->connection)) {
+		if ($savepoint) {
+			$this->query("ROLLBACK TO SAVEPOINT {$this->escapeName($savepoint)}");
+			return;
+
+		} elseif (!oci_rollback($this->connection)) {
 			$err = oci_error($this->connection);
 			throw new Dibi\DriverException($err['message'] ?? 'Unknown error', $err['code'] ?? 0);
 		}
