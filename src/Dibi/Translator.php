@@ -166,7 +166,9 @@ final class Translator
 				case 'and':
 				case 'or':  // key=val AND key IS NULL AND ...
 					if (empty($value)) {
-						return '1=1';
+						return $modifier === 'and'
+							? '1=1'
+							: $this->errors[] = '**Empty array for modifier %or**';
 					}
 
 					foreach ($value as $k => $v) {

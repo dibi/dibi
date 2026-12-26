@@ -496,6 +496,15 @@ Assert::same(
 );
 
 
+Assert::same('TEST 1=1', $conn->translate('TEST %and', []));
+
+Assert::exception(
+	fn() => $conn->translate('TEST %or', []),
+	Dibi\Exception::class,
+	'SQL translate error: Empty array for modifier %or',
+);
+
+
 Assert::same(
 	reformat('TEST ([cond] = 2) OR ([cond3] = RAND())'),
 	$conn->translate('TEST %or', ['cond' => 2, 'cond3%sql' => 'RAND()']),
