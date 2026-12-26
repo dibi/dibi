@@ -18,6 +18,7 @@ class MySqliResult implements Dibi\ResultDriver
 	public function __construct(
 		private readonly \mysqli_result $resultSet,
 		private readonly bool $buffered,
+		private readonly \mysqli $connection,
 	) {
 	}
 
@@ -41,9 +42,13 @@ class MySqliResult implements Dibi\ResultDriver
 	 */
 	public function fetch(bool $assoc): ?array
 	{
-		return $assoc
-			? (($row = $this->resultSet->fetch_assoc()) === false ? null : $row)
-			: $this->resultSet->fetch_row();
+		$row = $assoc
+			? @$this->resultSet->fetch_assoc() // @ is escalated to exception
+			: @$this->resultSet->fetch_row(); // @ is escalated to exception
+
+		return $row === false
+			? throw new Dibi\DriverException($this->connection->error, $this->connection->errno)
+			: $row;
 	}
 
 

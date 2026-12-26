@@ -187,7 +187,7 @@ class SqliteDriver implements Dibi\Driver
 	 */
 	public function createResultDriver(\SQLite3Result $result): SqliteResult
 	{
-		return new SqliteResult($result);
+		return new SqliteResult($result, $this->connection);
 	}
 
 

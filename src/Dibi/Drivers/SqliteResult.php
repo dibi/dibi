@@ -9,6 +9,7 @@ namespace Dibi\Drivers;
 
 use Dibi;
 use Dibi\Helpers;
+use function in_array;
 
 
 /**
@@ -18,6 +19,7 @@ class SqliteResult implements Dibi\ResultDriver
 {
 	public function __construct(
 		private readonly \SQLite3Result $resultSet,
+		private readonly \SQLite3 $connection,
 	) {
 	}
 
@@ -38,7 +40,12 @@ class SqliteResult implements Dibi\ResultDriver
 	 */
 	public function fetch(bool $assoc): ?array
 	{
-		return Helpers::false2Null($this->resultSet->fetchArray($assoc ? SQLITE3_ASSOC : SQLITE3_NUM));
+		$row = @$this->resultSet->fetchArray($assoc ? SQLITE3_ASSOC : SQLITE3_NUM); // @ is escalated to exception
+		if (!$row && !in_array($code = $this->connection->lastErrorCode(), [0, 101], true)) { // SQLITE_OK, SQLITE_DONE
+			throw new Dibi\DriverException($this->connection->lastErrorMsg(), $code);
+		}
+
+		return Helpers::false2Null($row);
 	}
 
 

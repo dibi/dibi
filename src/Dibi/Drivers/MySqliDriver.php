@@ -281,7 +281,7 @@ class MySqliDriver implements Dibi\Driver
 	 */
 	public function createResultDriver(\mysqli_result $result): MySqliResult
 	{
-		return new MySqliResult($result, $this->buffered);
+		return new MySqliResult($result, $this->buffered, $this->connection);
 	}
 
 

@@ -47,6 +47,11 @@ parameters:
 			message: '#.#'
 			path: src/Dibi/Drivers/OdbcReflector.php
 
+		# SqlsrvResult: sqlsrv_fetch_array() returns false on error, which the stub does not know
+		-
+			identifier: identical.alwaysFalse
+			path: src/Dibi/Drivers/SqlsrvResult.php
+
 		# PostgreDriver: connection loss guard (connection type is non-nullable)
 		-
 			identifier: booleanNot.alwaysFalse

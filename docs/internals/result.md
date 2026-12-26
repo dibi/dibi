@@ -6,6 +6,12 @@ the native type via the type cache) as **string constants `Type::*`**, and norma
 is a long `elseif` chain on that type. `native` format (and a `null` type) bypass
 conversion entirely.
 
+**`false` from a native fetch is not always the end of data.** The database may fail on a later
+row (division by zero, a deadlock, a lost connection), so `fetch()` of a driver tells an error
+from the end and throws `DriverException`; otherwise a truncated result would look complete.
+Drivers that buffer the whole result (MySQL by default, PostgreSQL) fail already in `query()`.
+`OdbcResult` does not distinguish it.
+
 The behaviors that surprise:
 
 - **`Type::Integer`** guards against overflow — if `$value * 1` would become a float, the

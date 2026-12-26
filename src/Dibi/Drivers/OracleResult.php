@@ -38,7 +38,12 @@ class OracleResult implements Dibi\ResultDriver
 	 */
 	public function fetch(bool $assoc): ?array
 	{
-		return Dibi\Helpers::false2Null(oci_fetch_array($this->resultSet, ($assoc ? OCI_ASSOC : OCI_NUM) | OCI_RETURN_NULLS));
+		$row = @oci_fetch_array($this->resultSet, ($assoc ? OCI_ASSOC : OCI_NUM) | OCI_RETURN_NULLS); // @ is escalated to exception
+		if ($row === false && ($err = oci_error($this->resultSet))) {
+			throw new Dibi\DriverException($err['message'], $err['code']);
+		}
+
+		return Dibi\Helpers::false2Null($row);
 	}
 
 

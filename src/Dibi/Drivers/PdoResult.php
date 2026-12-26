@@ -10,6 +10,7 @@ namespace Dibi\Drivers;
 use Dibi;
 use Dibi\Helpers;
 use PDO;
+use function in_array;
 
 
 /**
@@ -40,10 +41,23 @@ class PdoResult implements Dibi\ResultDriver
 	public function fetch(bool $assoc): ?array
 	{
 		try {
-			return Helpers::false2Null($this->resultSet->fetch($assoc ? PDO::FETCH_ASSOC : PDO::FETCH_NUM));
+			$row = $this->resultSet->fetch($assoc ? PDO::FETCH_ASSOC : PDO::FETCH_NUM);
 		} catch (\PDOException $e) {
-			throw new Dibi\DriverException($e->getMessage(), $e->errorInfo[1] ?? 0);
+			if (!$e->errorInfo) { // error of PDO itself, not of the database
+				throw new Dibi\DriverException($e->getMessage());
+			}
+
+			$row = false;
 		}
+
+		if ($row === false) {
+			[$sqlState, $code, $message] = $this->resultSet->errorInfo();
+			if (!in_array(substr((string) $sqlState, 0, 2), ['', '00', '01', '02'], true)) { // success, warning, no data
+				throw new Dibi\DriverException("SQLSTATE[$sqlState]: $message", $code ?? 0);
+			}
+		}
+
+		return Helpers::false2Null($row);
 	}
 
 
