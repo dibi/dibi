@@ -255,7 +255,9 @@ class PdoDriver implements Dibi\Driver
 		return match ($this->driverName) {
 			'mysql' => '`' . str_replace('`', '``', $value) . '`',
 			'oci', 'pgsql' => '"' . str_replace('"', '""', $value) . '"',
-			'sqlite' => '[' . strtr($value, '[]', '  ') . ']',
+			'sqlite' => strpbrk($value, '[]') === false
+				? "[$value]"
+				: '`' . str_replace('`', '``', $value) . '`',
 			'odbc', 'mssql' => '[' . str_replace(['[', ']'], ['[[', ']]'], $value) . ']',
 			'dblib', 'sqlsrv' => '[' . str_replace(']', ']]', $value) . ']',
 			default => preg_match('#^[a-z_][a-z0-9_$]*\z#i', $value) // quoted name may be case sensitive

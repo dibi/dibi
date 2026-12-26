@@ -211,7 +211,9 @@ class SqliteDriver implements Dibi\Driver
 
 	public function escapeIdentifier(string $value): string
 	{
-		return '[' . strtr($value, '[]', '  ') . ']';
+		return strpbrk($value, '[]') === false
+			? "[$value]"
+			: '`' . str_replace('`', '``', $value) . '`';
 	}
 
 
