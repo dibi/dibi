@@ -108,7 +108,7 @@ class MySqlReflector implements Dibi\Reflector
 				AND kcu.CONSTRAINT_SCHEMA = rc.CONSTRAINT_SCHEMA
 			WHERE rc.CONSTRAINT_SCHEMA = DATABASE()
 				AND rc.TABLE_NAME = {$this->driver->escapeText($table)}
-			GROUP BY rc.CONSTRAINT_NAME
+			GROUP BY rc.CONSTRAINT_NAME, rc.UPDATE_RULE, rc.DELETE_RULE, kcu.REFERENCED_TABLE_NAME
 		") ?? throw new \LogicException('Unexpected null result.');
 
 		$foreignKeys = [];
