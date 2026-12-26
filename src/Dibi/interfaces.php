@@ -175,7 +175,7 @@ interface Reflector
 
 	/**
 	 * Returns metadata for all foreign keys in a table.
-	 * @return list<array{name: mixed, table: mixed, column?: mixed, local?: string[], foreign?: string[]|null, onDelete?: string, onUpdate?: string}>
+	 * @return list<array{name: mixed, table: mixed, column?: mixed, local?: list<string>, foreign?: list<string>, onDelete?: string, onUpdate?: string}>
 	 */
 	function getForeignKeys(string $table): array;
 }

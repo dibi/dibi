@@ -47,11 +47,6 @@ parameters:
 			message: '#.#'
 			path: src/Dibi/Drivers/OdbcReflector.php
 
-		# Table: $foreignKeys property only read (initForeignKeys throws NotImplementedException)
-		-
-			identifier: property.onlyRead
-			path: src/Dibi/Reflection/Table.php
-
 		# PostgreDriver: connection loss guard (connection type is non-nullable)
 		-
 			identifier: booleanNot.alwaysFalse

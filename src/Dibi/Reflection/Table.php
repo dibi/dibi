@@ -8,6 +8,7 @@
 namespace Dibi\Reflection;
 
 use Dibi;
+use function is_string;
 
 
 /**
@@ -28,7 +29,7 @@ class Table
 	/** @var Column[] */
 	private array $columns;
 
-	/** @var ForeignKey[] */
+	/** @var list<ForeignKey> */
 	private array $foreignKeys;
 
 	/** @var Index[] */
@@ -99,7 +100,7 @@ class Table
 	}
 
 
-	/** @return ForeignKey[] */
+	/** @return list<ForeignKey> */
 	public function getForeignKeys(): array
 	{
 		$this->initForeignKeys();
@@ -156,6 +157,19 @@ class Table
 
 	protected function initForeignKeys(): void
 	{
-		throw new Dibi\NotImplementedException;
+		if (!isset($this->foreignKeys)) {
+			$res = [];
+			foreach ($this->reflector->getForeignKeys($this->name) as $info) {
+				$foreignTable = new self($this->reflector, ['name' => $info['table']]);
+				$res[] = new ForeignKey(
+					is_string($info['name']) ? $info['name'] : null,
+					$foreignTable,
+					array_map($this->getColumn(...), $info['local'] ?? []),
+					array_map($foreignTable->getColumn(...), $info['foreign'] ?? []),
+				);
+			}
+
+			$this->foreignKeys = $res;
+		}
 	}
 }

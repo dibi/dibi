@@ -178,7 +178,7 @@ class PostgreReflector implements Dibi\Reflector
 			SELECT
 				c.conname AS name,
 				lt.attname AS local,
-				c.confrelid::regclass AS table,
+				cf.relname AS table,
 				ft.attname AS foreign,
 
 				CASE c.confupdtype
@@ -207,10 +207,14 @@ class PostgreReflector implements Dibi\Reflector
 				pg_constraint c
 				JOIN pg_attribute lt ON c.conrelid = lt.attrelid AND lt.attnum = ANY (c.conkey)
 				JOIN pg_attribute ft ON c.confrelid = ft.attrelid AND ft.attnum = ANY (c.confkey)
+				JOIN pg_class cf ON c.confrelid = cf.oid
+				JOIN pg_namespace nf ON cf.relnamespace = nf.oid
 			WHERE
 				c.contype = 'f'
 				AND
 				c.conrelid = $quotedTable::regclass
+				AND
+				nf.nspname = ANY (current_schemas(false))
 		") ?? throw new \LogicException('Unexpected null result.');
 
 		$fKeys = $references = [];
@@ -233,7 +237,7 @@ class PostgreReflector implements Dibi\Reflector
 
 			if (
 				isset($references[$row['name']][$row['lnum']])
-				&& $references[$row['name']][$row['lnum']] === $row['fnum']
+				&& (int) $references[$row['name']][$row['lnum']] === (int) $row['fnum'] // PDO returns integers
 			) {
 				$fKeys[$row['name']]['local'][] = $row['local'];
 				$fKeys[$row['name']]['foreign'][] = $row['foreign'];

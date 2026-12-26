@@ -134,14 +134,18 @@ class SqliteReflector implements Dibi\Reflector
 		$keys = [];
 		while ($row = $res->fetch(assoc: true)) {
 			$keys[$row['id']]['name'] = $row['id']; // foreign key name
-			$keys[$row['id']]['local'][$row['seq']] = $row['from']; // local columns
+			$keys[$row['id']]['local'][] = $row['from']; // local columns
 			$keys[$row['id']]['table'] = $row['table']; // referenced table
-			$keys[$row['id']]['foreign'][$row['seq']] = $row['to']; // referenced columns
+			$keys[$row['id']]['foreign'][] = $row['to']; // referenced columns
 			$keys[$row['id']]['onDelete'] = $row['on_delete'];
 			$keys[$row['id']]['onUpdate'] = $row['on_update'];
+		}
 
-			if ($keys[$row['id']]['foreign'][0] == null) { // intentionally ==, skips null and empty string
-				$keys[$row['id']]['foreign'] = null;
+		foreach ($keys as &$key) {
+			if ($key['foreign'][0] === null) { // omitted columns mean the primary key
+				$primary = array_filter(array_column(array_column($this->getColumns($key['table']), 'vendor'), 'pk', 'name'));
+				asort($primary);
+				$key['foreign'] = array_keys($primary);
 			}
 		}
 
