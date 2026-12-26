@@ -309,9 +309,8 @@ class PdoDriver implements Dibi\Driver
 					. ($this->escapeText('\\') === "'\\'" ? " ESCAPE '\\'" : ''); // NO_BACKSLASH_ESCAPES has no default escape character
 
 			case 'oci':
-				$value = addcslashes(str_replace('\\', '\\\\', $value), "\x00\\%_");
-				$value = str_replace("'", "''", $value);
-				return ($pos & 1 ? "'%" : "'") . $value . ($pos & 2 ? "%'" : "'");
+				$value = ($pos & 1 ? '%' : '') . addcslashes($value, '\%_') . ($pos & 2 ? '%' : '');
+				return $this->escapeText($value) . " ESCAPE '\\'";
 
 			case 'pgsql':
 				$bs = substr($this->quote('\\', PDO::PARAM_STR), 1, -1); // standard_conforming_strings = on/off
