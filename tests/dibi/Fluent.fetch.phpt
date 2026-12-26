@@ -52,6 +52,13 @@ if (!in_array($config['system'], ['odbc', 'sqlsrv'], true)) {
 }
 
 
+// count with limit and offset
+$fluent = $conn->select('*')->from('customers')->orderBy('customer_id')->limit(2)->offset(1);
+Assert::same(2, $fluent->count());
+Assert::same(1, $fluent->limit(5)->offset(5)->count());
+Assert::same(6, $fluent->removeClause('limit')->removeClause('offset')->count());
+
+
 // affected rows
 $res = $conn->update('products', ['title' => 'new'])->execute();
 Assert::same(3, $res->getRowCount());
