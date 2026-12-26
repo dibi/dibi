@@ -326,8 +326,8 @@ class PdoDriver implements Dibi\Driver
 			case 'mssql':
 			case 'dblib':
 			case 'sqlsrv':
-				$value = strtr($value, ["'" => "''", '%' => '[%]', '_' => '[_]', '[' => '[[]']);
-				return ($pos & 1 ? "'%" : "'") . $value . ($pos & 2 ? "%'" : "'");
+				$value = strtr($value, ['%' => '[%]', '_' => '[_]', '[' => '[[]']);
+				return $this->escapeText(($pos & 1 ? '%' : '') . $value . ($pos & 2 ? '%' : ''));
 
 			default:
 				throw new Dibi\NotImplementedException;
