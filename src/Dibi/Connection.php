@@ -636,9 +636,10 @@ class Connection implements IConnection
 
 	/**
 	 * Executes SQL query and fetch result - shortcut for query() & fetch().
+	 * @return ?Row  or what Result::setRowClass() or setRowFactory() says
 	 * @throws Exception
 	 */
-	public function fetch(#[Language('GenericSQL')] mixed ...$args): ?Row
+	public function fetch(#[Language('GenericSQL')] mixed ...$args): mixed
 	{
 		return $this->query($args)->fetch();
 	}

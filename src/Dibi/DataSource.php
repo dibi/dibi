@@ -135,8 +135,9 @@ class DataSource implements IDataSource
 
 	/**
 	 * Generates, executes SQL query and fetches the single row.
+	 * @return ?Row  or what Result::setRowClass() or setRowFactory() says
 	 */
-	public function fetch(): ?Row
+	public function fetch(): mixed
 	{
 		return $this->getResult()->fetch();
 	}
