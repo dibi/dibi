@@ -206,7 +206,7 @@ class PdoDriver implements Dibi\Driver
 		return match ($this->driverName) {
 			'odbc' => "'" . str_replace("'", "''", $value) . "'",
 			'sqlsrv' => "N'" . str_replace("'", "''", $value) . "'",
-			default => $this->connection->quote($value, PDO::PARAM_STR),
+			default => $this->quote($value, PDO::PARAM_STR),
 		};
 	}
 
@@ -216,8 +216,17 @@ class PdoDriver implements Dibi\Driver
 		return match ($this->driverName) {
 			'odbc' => "'" . str_replace("'", "''", $value) . "'",
 			'sqlsrv' => '0x' . bin2hex($value),
-			default => $this->connection->quote($value, PDO::PARAM_LOB),
+			default => $this->quote($value, PDO::PARAM_LOB),
 		};
+	}
+
+
+	private function quote(string $value, int $type): string
+	{
+		$res = $this->connection->quote($value, $type);
+		return $res === false
+			? throw new Dibi\DriverException('Value cannot be escaped, it is probably not valid in the charset of the connection.')
+			: $res;
 	}
 
 
@@ -283,13 +292,13 @@ class PdoDriver implements Dibi\Driver
 				return ($pos & 1 ? "'%" : "'") . $value . ($pos & 2 ? "%'" : "'");
 
 			case 'pgsql':
-				$bs = substr($this->connection->quote('\\', PDO::PARAM_STR), 1, -1); // standard_conforming_strings = on/off
-				$value = substr($this->connection->quote($value, PDO::PARAM_STR), 1, -1);
+				$bs = substr($this->quote('\\', PDO::PARAM_STR), 1, -1); // standard_conforming_strings = on/off
+				$value = substr($this->quote($value, PDO::PARAM_STR), 1, -1);
 				$value = strtr($value, ['%' => $bs . '%', '_' => $bs . '_', '\\' => '\\\\']);
 				return ($pos & 1 ? "'%" : "'") . $value . ($pos & 2 ? "%'" : "'");
 
 			case 'sqlite':
-				$value = addcslashes(substr($this->connection->quote($value, PDO::PARAM_STR), 1, -1), '%_\\');
+				$value = addcslashes(substr($this->quote($value, PDO::PARAM_STR), 1, -1), '%_\\');
 				return ($pos & 1 ? "'%" : "'") . $value . ($pos & 2 ? "%'" : "'") . " ESCAPE '\\'";
 
 			case 'odbc':
