@@ -329,7 +329,7 @@ class MySqliDriver implements Dibi\Driver
 			throw new Dibi\NotSupportedException('Only time interval is supported.');
 		}
 
-		return $value->format("'%r%H:%I:%S.%f'");
+		return $value->format("'%r%H:%I:%S.%F'");
 	}
 
 
