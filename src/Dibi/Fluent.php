@@ -12,7 +12,6 @@ use function array_key_exists, count, func_get_args, is_array, is_string;
 
 /**
  * SQL builder via fluent interfaces.
- *
  * @method Fluent select(...$field)
  * @method Fluent distinct()
  * @method Fluent from($table, ...$args = null)

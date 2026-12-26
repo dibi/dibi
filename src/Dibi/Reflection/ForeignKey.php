@@ -10,7 +10,6 @@ namespace Dibi\Reflection;
 
 /**
  * Reflection metadata class for a foreign key.
- *
  * @property-read string $name
  * @property-read list<mixed[]> $references
  */

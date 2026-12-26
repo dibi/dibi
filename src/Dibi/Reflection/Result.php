@@ -12,7 +12,6 @@ use Dibi;
 
 /**
  * Reflection metadata class for a result set.
- *
  * @property-read list<Column> $columns
  * @property-read list<string> $columnNames
  */

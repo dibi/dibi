@@ -15,7 +15,6 @@ use const PHP_SAPI;
 
 /**
  * Dibi connection.
- *
  * @property-read int $affectedRows
  * @property-read int $insertId
  */

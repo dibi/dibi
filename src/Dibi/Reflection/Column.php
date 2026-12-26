@@ -12,7 +12,6 @@ use Dibi;
 
 /**
  * Reflection metadata class for a table or result set column.
- *
  * @property-read string $name
  * @property-read string $fullName
  * @property-read Table $table

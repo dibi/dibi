@@ -12,7 +12,6 @@ use Dibi;
 
 /**
  * Reflection metadata class for a database.
- *
  * @property-read string|null $name
  * @property-read list<Table> $tables
  * @property-read list<string> $tableNames

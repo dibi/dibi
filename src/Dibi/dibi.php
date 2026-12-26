@@ -8,7 +8,6 @@
 
 /**
  * Static container class for Dibi connections.
- *
  * @method static void disconnect()
  * @method static Dibi\Result query(mixed ...$args)
  * @method static Dibi\Result nativeQuery(string $sql)

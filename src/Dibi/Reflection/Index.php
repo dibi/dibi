@@ -10,7 +10,6 @@ namespace Dibi\Reflection;
 
 /**
  * Reflection metadata class for a index or primary key.
- *
  * @property-read string $name
  * @property-read list<Column> $columns
  * @property-read bool $unique
