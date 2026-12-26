@@ -22,6 +22,13 @@ A driver's `static createException()` maps a native error into a typed
 A subtle inconsistency: the PDO-pgsql path passes the **SQLSTATE string** while the other
 paths pass the **integer code**, so the code space seen by a handler differs by path.
 
+## `PdoDriver` runs in two error modes
+
+A provided `PDO` object keeps its error mode, silent or exception, so every call of PDO has
+to handle both `false` and `PDOException` and end in the same `DriverException`. Do not call
+`$this->connection` directly: `query()`, `quote()` and `call()` do it, `call()` for all other
+methods. PDO throws some errors (`commit()` without a transaction) in every mode.
+
 ## `applyLimit` is duplicated across eight files
 
 `applyLimit(string &$sql, ?int $limit, ?int $offset)` is copy-pasted per driver with the

@@ -10,7 +10,8 @@ The behaviors that surprise:
 
 - **`Type::Integer`** guards against overflow — if `$value * 1` would become a float, the
   original **string is kept** rather than lose precision. `Type::Float` similarly hand-trims
-  zeros/sign and keeps the string for non-representable values.
+  zeros/sign and keeps the string for non-representable values. Only a **numeric** string is
+  ever kept: anything else is cast, because users put such values in SQL without escaping.
 - **`Type::Bool`** is `((bool) $value) && $value !== 'f' && $value !== 'F'` (handles
   PostgreSQL's `'f'`).
 - **Datetime/date/time**: `'0000-00…'` (and empty) → **`null`**, so a zero date does not

@@ -95,6 +95,15 @@ $result = dibi::query('SELECT * FROM users');
 
 In the event of a connection error, it throws `Dibi\Exception`.
 
+If you already have a `PDO` object, pass it to Dibi. Errors are thrown as exceptions of Dibi whatever error mode it is in, silent or exception:
+
+```php
+$database = new Dibi\Connection([
+	'driver'   => 'pdo',
+	'resource' => $pdo,
+]);
+```
+
 
 
 ### Queries
@@ -243,7 +252,7 @@ The parameter entered in the SQL query can also be an array. These modifiers det
 | modifier |   | result
 |----------|---|-----
 | %and   |        | `key1 = value1 AND key2 = value2 AND ...`
-| %or    |        | `key1 = value1 OR key2 = value2 OR ...`
+| %or    |        | `key1 = value1 OR key2 = value2 OR ...`, an empty array is an error
 | %a     | assoc  | `key1 = value1, key2 = value2, ...`
 | %in    | list   | `(val1, val2, ...)` for the `IN` operator, an empty array as `(NULL)`
 | %l     | list   | `(val1, val2, ...)`, the keys may contain modifiers
@@ -267,7 +276,7 @@ $database->query('UPDATE `table` SET %a', $arr);
 // UPDATE `table` SET `a`='hello', `b`=1
 ```
 
-In the WHERE clause modifiers `%and` nebo `%or` can be used:
+In the WHERE clause modifiers `%and` or `%or` can be used:
 
 ```php
 $result = $database->query('SELECT * FROM users WHERE %and', [
@@ -284,7 +293,17 @@ $result = $database->query('SELECT id FROM author ORDER BY %by', [
 	'id' => true, // ascending
 	'name' => false, // descending
 ]);
-// SELECT id FROM author ORDER BY `id`, `name` DESC
+// SELECT id FROM author ORDER BY `id` ASC, `name` DESC
+```
+
+To sort by an expression, use an object `Dibi\Expression`:
+
+```php
+$result = $database->query('SELECT id FROM author ORDER BY %by', [
+	$database::expression('FIELD(status, ?)', ['new', 'active']),
+	'name' => true,
+]);
+// SELECT id FROM author ORDER BY FIELD(status, 'new', 'active'), `name` ASC
 ```
 
 
@@ -357,7 +376,18 @@ $database->query('INSERT INTO users', [
 
 ### Transaction
 
-There are three methods for dealing with transactions:
+The simplest way is to pass a function to `transaction()`. When it throws an exception, the transaction is rolled back and the exception is thrown further, otherwise it is committed:
+
+```php
+$database->transaction(function ($database) {
+	$database->query('INSERT INTO orders', $order);
+	$database->query('UPDATE products SET amount = amount - 1 WHERE id = ?', $id);
+});
+```
+
+Calls can be nested. The nested one creates a savepoint, so when it fails and you catch the exception, only its own changes are rolled back. ODBC and Firebird have no savepoints, there it is a part of the outer transaction.
+
+There are also three methods for dealing with transactions manually:
 
 ```php
 $database->begin();
