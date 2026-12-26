@@ -56,8 +56,8 @@ class FirebirdDriver implements Dibi\Driver
 		} else {
 			// default values
 			$config += [
-				'username' => ini_get('ibase.default_password'),
-				'password' => ini_get('ibase.default_user'),
+				'username' => ini_get('ibase.default_user'),
+				'password' => ini_get('ibase.default_password'),
 				'database' => ini_get('ibase.default_db'),
 				'charset' => ini_get('ibase.default_charset'),
 				'buffers' => 0,
@@ -281,9 +281,12 @@ class FirebirdDriver implements Dibi\Driver
 	 */
 	public function applyLimit(string &$sql, ?int $limit, ?int $offset): void
 	{
-		if ($limit > 0 || $offset > 0) {
+		if ($limit < 0 || $offset < 0) {
+			throw new Dibi\NotSupportedException('Negative offset or limit.');
+
+		} elseif ($limit !== null || $offset) {
 			// http://www.firebirdsql.org/refdocs/langrefupd20-select.html
-			$sql = 'SELECT ' . ($limit > 0 ? 'FIRST ' . $limit : '') . ($offset > 0 ? ' SKIP ' . $offset : '') . ' * FROM (' . $sql . ')';
+			$sql = 'SELECT' . ($limit === null ? '' : ' FIRST ' . $limit) . ($offset ? ' SKIP ' . $offset : '') . ' * FROM (' . $sql . ')';
 		}
 	}
 }

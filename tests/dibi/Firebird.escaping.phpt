@@ -33,6 +33,31 @@ test('value of LIKE is a single string', function () {
 });
 
 
+test('limit & offset', function () {
+	$driver = new MockFirebirdDriver;
+	foreach ([
+		[10, null, 'SELECT FIRST 10 * FROM (SELECT 1)'],
+		[0, null, 'SELECT FIRST 0 * FROM (SELECT 1)'],
+		[null, 5, 'SELECT SKIP 5 * FROM (SELECT 1)'],
+		[10, 5, 'SELECT FIRST 10 SKIP 5 * FROM (SELECT 1)'],
+		[null, null, 'SELECT 1'],
+		[null, 0, 'SELECT 1'],
+	] as [$limit, $offset, $expected]) {
+		$sql = 'SELECT 1';
+		$driver->applyLimit($sql, $limit, $offset);
+		Assert::same($expected, $sql);
+	}
+
+	foreach ([[-1, null], [null, -1]] as [$limit, $offset]) {
+		Assert::exception(
+			fn() => $driver->applyLimit($sql, $limit, $offset),
+			Dibi\NotSupportedException::class,
+			'Negative offset or limit.',
+		);
+	}
+});
+
+
 test('name of a table is escaped in the reflector', function () {
 	$driver = new MockFirebirdDriver;
 	$reflector = new Drivers\FirebirdReflector($driver);
