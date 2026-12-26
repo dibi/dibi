@@ -52,6 +52,20 @@ if (!in_array($config['system'], ['odbc', 'sqlsrv'], true)) {
 }
 
 
+// count
+$res = $conn->select('*')->from('customers');
+Assert::same(6, $res->count());
+
+if ($config['system'] !== 'odbc') { // limit & offset
+	$res->orderBy('customer_id');
+	foreach ([[2, 0, 2], [2, 1, 2], [5, 5, 1], [2, 6, 0]] as [$limit, $offset, $expected]) {
+		$res->limit($limit)->offset($offset);
+		Assert::same($expected, $res->count());
+		Assert::count($expected, $res->fetchAll());
+	}
+}
+
+
 // affected rows
 $res = $conn->update('products', ['title' => 'new'])->execute();
 Assert::same(3, $res->getRowCount());

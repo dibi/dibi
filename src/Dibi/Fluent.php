@@ -383,7 +383,7 @@ class Fluent implements IDataSource
 	public function count(): int
 	{
 		return max(0, Helpers::intVal($this->query([
-			'SELECT COUNT(*) FROM (%ex', $this->_export(), ') [data]',
+			'SELECT COUNT(*) FROM (%ex', new Expression(...$this->_export()), ') [data]',
 		])->fetchSingle()));
 	}
 
