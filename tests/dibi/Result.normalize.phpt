@@ -319,3 +319,16 @@ test('time conversion to DateTime instance', function () {
 	Assert::equal(['col' => new Dibi\DateTime('00:00:00')], $result->test(['col' => '00:00:00']));
 	Assert::equal(['col' => new Dibi\DateTime('14:30')], $result->test(['col' => '14:30']));
 });
+
+
+test('time interval conversion ignores fractional seconds', function () {
+	$result = new MockResult;
+	$result->setType('col', Type::TimeInterval);
+
+	$negative = new DateInterval('PT838H59M59S');
+	$negative->invert = 1;
+
+	Assert::equal(['col' => new DateInterval('PT12H30M40S')], $result->test(['col' => '12:30:40']));
+	Assert::equal(['col' => new DateInterval('PT12H30M40S')], $result->test(['col' => '12:30:40.123']));
+	Assert::equal(['col' => $negative], $result->test(['col' => '-838:59:59.000000']));
+});
