@@ -205,7 +205,7 @@ class Fluent implements IDataSource
 
 		foreach ($args as $arg) {
 			if ($arg instanceof self) {
-				$arg = new Literal("($arg)");
+				$arg = clone $arg; // subquery in its current state
 			}
 
 			$this->clauses[$this->cursor][] = $arg;

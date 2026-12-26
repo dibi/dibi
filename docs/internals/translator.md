@@ -15,6 +15,10 @@ modifier the type is detected at the end (`is_string`→`escapeText`, `is_int`, 
 INSERT-vs-SET is chosen by the **command prefix** — the first six chars of the SQL
 (`INSERT`/`REPLAC`) select VALUES/LIST, otherwise SET.
 
+A `Traversable` is expanded to an array first. **`Fluent` and `DataSource` are the
+exception**: they are traversable too, but iterating them would run the query, so with any
+modifier they become a subquery in parentheses. `Result` is already executed and expands.
+
 **Trap — `%sN`/`%iN` turn `0` into `NULL`.** The nullable modifiers test
 `$value === '' || $value === 0 || $value === null` → `'NULL'`. Because it is strict
 `=== 0`, an **integer `0` and an empty string become `NULL`**, while the *string* `'0'`

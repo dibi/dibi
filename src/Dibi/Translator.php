@@ -107,10 +107,7 @@ final class Translator
 				continue;
 			}
 
-			if ($arg instanceof \Traversable) {
-				$arg = iterator_to_array($arg);
-			}
-
+			$arg = $this->expandTraversable($arg);
 			if (is_array($arg) && is_string(key($arg))) {
 				// associative array -> autoselect between SET or VALUES & LIST
 				if ($commandIns === null) {
@@ -162,10 +159,7 @@ final class Translator
 		}
 
 		// array processing (with or without modifier)
-		if ($value instanceof \Traversable) {
-			$value = iterator_to_array($value);
-		}
-
+		$value = $this->expandTraversable($value);
 		if (is_array($value)) {
 			$vx = $kx = [];
 			switch ($modifier) {
@@ -308,6 +302,10 @@ final class Translator
 
 					return implode(', ', $vx);
 			}
+		}
+
+		if ($value instanceof Fluent || $value instanceof DataSource) {
+			return "($value)";
 		}
 
 		if (is_object($value)
@@ -589,11 +587,7 @@ final class Translator
 				return '';
 
 			} elseif ($mod === 'ex') { // array expansion
-				$arg = $this->args[$cursor];
-				if ($arg instanceof \Traversable) {
-					$arg = iterator_to_array($arg);
-				}
-
+				$arg = $this->expandTraversable($this->args[$cursor]);
 				if (is_object($arg) || (is_array($arg) && is_string(array_key_first($arg)))) {
 					$cursor++;
 					return $this->formatValue($arg, is_array($arg) ? 'ex' : null);
@@ -659,6 +653,17 @@ final class Translator
 		}
 
 		throw new \Exception('this should be never executed');
+	}
+
+
+	/**
+	 * Converts traversable object to array, except for a query, which becomes a subquery.
+	 */
+	private function expandTraversable(mixed $value): mixed
+	{
+		return $value instanceof \Traversable && !$value instanceof Fluent && !$value instanceof DataSource
+			? iterator_to_array($value)
+			: $value;
 	}
 
 
