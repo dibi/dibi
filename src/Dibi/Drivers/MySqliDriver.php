@@ -110,16 +110,16 @@ class MySqliDriver implements Dibi\Driver
 
 		if (isset($config['charset'])) {
 			if (!$this->connection->set_charset($config['charset'])) {
-				$this->query("SET NAMES '$config[charset]'");
+				$this->query("SET NAMES {$this->escapeText((string) $config['charset'])}");
 			}
 		}
 
 		if (isset($config['sqlmode'])) {
-			$this->query("SET sql_mode='$config[sqlmode]'");
+			$this->query("SET sql_mode={$this->escapeText((string) $config['sqlmode'])}");
 		}
 
 		if (isset($config['timezone'])) {
-			$this->query("SET time_zone='$config[timezone]'");
+			$this->query("SET time_zone={$this->escapeText((string) $config['timezone'])}");
 		}
 
 		$this->buffered = empty($config['unbuffered']);
