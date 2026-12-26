@@ -121,6 +121,10 @@ class OdbcDriver implements Dibi\Driver
 	 */
 	public function begin(?string $savepoint = null): void
 	{
+		if ($savepoint !== null) {
+			throw new Dibi\NotSupportedException('Savepoints are not supported in ODBC.');
+		}
+
 		if (!odbc_autocommit($this->connection, false)) {
 			throw new Dibi\DriverException(odbc_errormsg($this->connection) . ' ' . odbc_error($this->connection));
 		}
@@ -133,6 +137,10 @@ class OdbcDriver implements Dibi\Driver
 	 */
 	public function commit(?string $savepoint = null): void
 	{
+		if ($savepoint !== null) {
+			throw new Dibi\NotSupportedException('Savepoints are not supported in ODBC.');
+		}
+
 		if (!odbc_commit($this->connection)) {
 			throw new Dibi\DriverException(odbc_errormsg($this->connection) . ' ' . odbc_error($this->connection));
 		}
@@ -147,6 +155,10 @@ class OdbcDriver implements Dibi\Driver
 	 */
 	public function rollback(?string $savepoint = null): void
 	{
+		if ($savepoint !== null) {
+			throw new Dibi\NotSupportedException('Savepoints are not supported in ODBC.');
+		}
+
 		if (!odbc_rollback($this->connection)) {
 			throw new Dibi\DriverException(odbc_errormsg($this->connection) . ' ' . odbc_error($this->connection));
 		}

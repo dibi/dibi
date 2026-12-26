@@ -9,13 +9,16 @@ use Tester\Assert;
 require __DIR__ . '/bootstrap.php';
 
 
-if (!in_array($config['driver'], ['mysqli', 'postgre', 'sqlite'], strict: true)) {
-	Tester\Environment::skip('The driver does not support savepoints.');
-}
-
 $conn = new Dibi\Connection($config);
 $conn->loadFile(__DIR__ . "/data/$config[system].sql");
 $count = fn(): int => (int) $conn->fetchSingle('SELECT COUNT(*) FROM [products]');
+
+if ($config['system'] === 'odbc') {
+	foreach (['begin', 'commit', 'rollback'] as $method) {
+		Assert::exception(fn() => $conn->$method('name'), Dibi\NotSupportedException::class);
+	}
+	exit;
+}
 
 foreach (['simple', 'x; DROP TABLE [products]', 'a "b" `c` \'d\''] as $savepoint) {
 	$conn->begin();
@@ -27,6 +30,7 @@ foreach (['simple', 'x; DROP TABLE [products]', 'a "b" `c` \'d\''] as $savepoint
 	Assert::same(4, $count());
 	$conn->begin($savepoint);
 	$conn->commit($savepoint);
+	Assert::same(4, $count());
 	$conn->rollback();
 	Assert::same(3, $count());
 }

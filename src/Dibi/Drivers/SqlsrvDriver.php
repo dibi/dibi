@@ -133,7 +133,11 @@ class SqlsrvDriver implements Dibi\Driver
 	 */
 	public function begin(?string $savepoint = null): void
 	{
-		sqlsrv_begin_transaction($this->connection);
+		if ($savepoint) {
+			$this->query("SAVE TRANSACTION {$this->escapeIdentifier($savepoint)}");
+		} else {
+			sqlsrv_begin_transaction($this->connection);
+		}
 	}
 
 
@@ -143,7 +147,9 @@ class SqlsrvDriver implements Dibi\Driver
 	 */
 	public function commit(?string $savepoint = null): void
 	{
-		sqlsrv_commit($this->connection);
+		if (!$savepoint) { // savepoint is released with the transaction
+			sqlsrv_commit($this->connection);
+		}
 	}
 
 
@@ -153,7 +159,11 @@ class SqlsrvDriver implements Dibi\Driver
 	 */
 	public function rollback(?string $savepoint = null): void
 	{
-		sqlsrv_rollback($this->connection);
+		if ($savepoint) {
+			$this->query("ROLLBACK TRANSACTION {$this->escapeIdentifier($savepoint)}");
+		} else {
+			sqlsrv_rollback($this->connection);
+		}
 	}
 
 
