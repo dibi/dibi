@@ -109,6 +109,9 @@ test('float conversion with various numeric formats', function () {
 	Assert::same(['col' => 1.0], $result->test(['col' => 1]));
 	Assert::same(['col' => 1.0], $result->test(['col' => 1.0]));
 
+	Assert::same(['col' => 1.5], @$result->test(['col' => '1.5<b>'])); // @ text is not a number
+	Assert::same(['col' => 0.0], @$result->test(['col' => '<b>'])); // @ text is not a number
+
 	Assert::same(['col' => '1.1e+10'], $result->test(['col' => '1.1e+10']));
 	Assert::same(['col' => '1.1e-10'], $result->test(['col' => '1.1e-10']));
 	Assert::same(['col' => '1.1e+10'], $result->test(['col' => '001.1e+10']));
@@ -233,6 +236,8 @@ test('strict integer conversion with error on empty string', function () {
 	Assert::same(['col' => '0.00000000000000000001'], $result->test(['col' => '0.00000000000000000001']));
 	Assert::same(['col' => '12345678901234567890'], $result->test(['col' => '12345678901234567890']));
 	Assert::same(['col' => '012345678901234567890'], $result->test(['col' => '012345678901234567890']));
+	Assert::same(['col' => 1], @$result->test(['col' => '1.5<b>'])); // @ text is not a number
+	Assert::same(['col' => PHP_INT_MAX], @$result->test(['col' => '12345678901234567890<b>'])); // @ text is not a number
 
 	Assert::same(['col' => 0], $result->test(['col' => 0]));
 	Assert::same(['col' => 0], $result->test(['col' => 0.0]));

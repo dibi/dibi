@@ -473,11 +473,11 @@ class Result implements IDataSource
 
 			} elseif ($type === Type::Integer) {
 				$row[$key] = is_float($tmp = $value * 1)
-					? (is_string($value) ? $value : (int) $value)
+					? (is_string($value) && is_numeric($value) ? $value : (int) $value)
 					: $tmp;
 
 			} elseif ($type === Type::Float) {
-				if (!is_string($value)) {
+				if (!is_string($value) || !is_numeric($value)) {
 					$row[$key] = (float) $value;
 					continue;
 				}
