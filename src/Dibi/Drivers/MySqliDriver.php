@@ -114,6 +114,10 @@ class MySqliDriver implements Dibi\Driver
 			}
 		}
 
+		if ($this->connection->character_set_name() === 'gb18030') { // PHP does not escape it safely
+			throw new Dibi\NotSupportedException('Charset gb18030 is not supported.');
+		}
+
 		if (isset($config['sqlmode'])) {
 			$this->query("SET sql_mode={$this->escapeText((string) $config['sqlmode'])}");
 		}

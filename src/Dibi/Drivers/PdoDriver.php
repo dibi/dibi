@@ -52,6 +52,10 @@ class PdoDriver implements Dibi\Driver
 				throw new Dibi\DriverException('PDO connection in warning error mode is not supported.');
 			}
 		} else {
+			if (preg_match('~^mysql:(.*;)?\s*charset=gb18030\s*(;|\z)~is', (string) $config['dsn'])) { // PHP does not escape it safely
+				throw new Dibi\NotSupportedException('Charset gb18030 is not supported.');
+			}
+
 			try {
 				$this->connection = new PDO($config['dsn'], $config['username'], $config['password'], $config['options']);
 				$this->connection->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_SILENT);
