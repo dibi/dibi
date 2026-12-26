@@ -17,7 +17,7 @@ use function extension_loaded, is_array, strlen;
  * The driver for PostgreSQL database.
  *
  * Driver options:
- *   - host, hostaddr, port, dbname, user, password, connect_timeout, options, sslmode, service => see PostgreSQL API
+ *   - host, hostaddr, port, dbname, user, password, connect_timeout, options, sslmode, sslcert, sslkey, sslrootcert, service => see PostgreSQL API
  *   - string => or use connection string
  *   - schema => the schema search path
  *   - charset => character encoding to set (default is utf8)
@@ -56,7 +56,8 @@ class PostgreDriver implements Dibi\Driver
 				Helpers::alias($config, 'user', 'username');
 				Helpers::alias($config, 'dbname', 'database');
 				foreach ([
-					'host', 'hostaddr', 'port', 'dbname', 'user', 'password', 'connect_timeout', 'options', 'sslmode', 'service',
+					'host', 'hostaddr', 'port', 'dbname', 'user', 'password', 'connect_timeout',
+					'options', 'sslmode', 'sslcert', 'sslkey', 'sslrootcert', 'service',
 				] as $key) {
 					if (isset($config[$key])) {
 						$value = (string) $config[$key];
